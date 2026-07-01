@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Maman Corp</title>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+:root{--pk:#FF6B9D;--fr:#C72366;--gd:#FFC23C;--or:#FF9F45;--pe:#FFB88C;--gr:#27AE60}
+html,body{width:100%;height:100%;overflow:hidden;background:#1a0d14;color:#fff;font-family:-apple-system,'Segoe UI',Arial,sans-serif;touch-action:none}
+.sc{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .4s;overflow:hidden}
+.sc.on{opacity:1;pointer-events:all}
+.prog{position:absolute;top:0;left:0;right:0;padding:12px 18px 0;z-index:50}
+.pt{height:3px;background:rgba(255,255,255,.1);border-radius:99px}
+.pf{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--or),var(--pk));transition:width .5s}
+.pl{font-size:10px;color:rgba(255,255,255,.3);margin-top:4px;letter-spacing:.5px;text-transform:uppercase}
+.heure{position:absolute;top:44px;left:50%;transform:translateX(-50%);background:rgba(255,159,69,.14);border:1px solid rgba(255,159,69,.3);color:var(--or);font-size:12px;font-weight:800;padding:4px 14px;border-radius:50px;letter-spacing:1px;z-index:45}
+.hbtn{position:absolute;top:44px;right:15px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.4);font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:50}
+.htip{position:absolute;top:80px;right:10px;background:rgba(20,8,10,.97);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 13px;font-size:12px;max-width:190px;line-height:1.5;z-index:51;opacity:0;pointer-events:none;transition:opacity .2s}
+.htip.vis{opacity:1;pointer-events:all}
+.nav-row{position:absolute;bottom:13px;left:15px;right:15px;display:flex;justify-content:space-between;z-index:50}
+.nbtn{padding:8px 15px;border-radius:50px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:rgba(255,255,255,.55)}
+.nbtn:active{background:rgba(255,255,255,.13)}
+.nbtn.nx{background:rgba(255,159,69,.12);border-color:rgba(255,159,69,.3);color:var(--or)}
+#rlay{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1000;opacity:0;pointer-events:none;transition:opacity .35s;padding:26px;backdrop-filter:blur(8px)}
+#rlay.vis{opacity:1;pointer-events:all}
+#remo{font-size:72px;margin-bottom:15px}
+#remo.pop{animation:rPop .45s cubic-bezier(.68,-.55,.27,1.55) forwards}
+@keyframes rPop{0%{transform:scale(0) rotate(-15deg)}70%{transform:scale(1.15) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+#rmsg{font-size:14px;font-weight:600;text-align:center;line-height:1.72;max-width:315px;color:rgba(255,255,255,.95);margin-bottom:22px}
+#rnxt{padding:12px 34px;border-radius:50px;background:linear-gradient(135deg,var(--or),var(--pk));color:#fff;border:none;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 6px 22px rgba(255,107,157,.35)}
+#rnxt:active{transform:scale(.95)}
+.cft{position:fixed;border-radius:2px;pointer-events:none;z-index:999;animation:cfall linear forwards}
+@keyframes cfall{0%{transform:translateY(-10px) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+.fl{position:absolute;font-size:20px;font-weight:900;pointer-events:none;z-index:20;animation:flUp .7s ease forwards}
+@keyframes flUp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-55px) scale(1.3)}}
+.gtitle{font-size:20px;font-weight:800;text-align:center;margin-bottom:3px;padding:0 10px}
+.gsub{font-size:11px;color:rgba(255,255,255,.34);text-align:center;margin-bottom:10px;letter-spacing:.5px;text-transform:uppercase}
+.gpill{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:50px;padding:8px 17px;font-size:12px;font-weight:600;text-align:center;margin-bottom:11px;max-width:320px}
+.row{display:flex;align-items:center;gap:18px;margin-bottom:11px}
+.slbl{font-size:10px;color:rgba(255,255,255,.28);text-transform:uppercase;letter-spacing:1px}
+.snum{font-size:42px;font-weight:900;color:var(--or);line-height:1}
+.stot{font-size:14px;color:rgba(255,255,255,.25)}
+.arena{position:relative;background:rgba(255,255,255,.025);border-radius:20px;overflow:hidden}
+.hidden{display:none!important}
+.item-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:22px 20px;width:100%;max-width:310px;text-align:center}
+.item-emoji{font-size:60px;margin-bottom:10px;display:block}
+.item-name{font-size:17px;font-weight:700;margin-bottom:18px}
+.item-btns{display:flex;gap:12px;justify-content:center}
+.ibtn{padding:13px 24px;border-radius:50px;border:none;font-size:14px;font-weight:700;cursor:pointer;min-width:115px}
+.ibtn-ok{background:linear-gradient(135deg,var(--gr),#1a8c50);color:#fff}
+.ibtn-ko{background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff}
+#intro{background:linear-gradient(165deg,#3a1f0a 0%,#1a0d14 75%)}
+.letter{background:rgba(255,250,240,.97);color:#2a1500;border-radius:16px;padding:24px 20px;width:100%;max-width:390px;position:relative;box-shadow:0 14px 40px rgba(0,0,0,.5);max-height:82vh;overflow-y:auto;touch-action:pan-y}
+.letter-head{text-align:center;border-bottom:2px solid rgba(90,50,0,.2);padding-bottom:12px;margin-bottom:14px}
+.letter-flag{font-size:11px;letter-spacing:2px;color:#5a3200;font-weight:800;margin-bottom:3px}
+.letter-min{font-size:10px;color:rgba(90,50,0,.6);font-style:italic}
+.letter-body{font-size:13px;line-height:1.65;color:#2a1500}
+.letter-body p{margin-bottom:10px}
+.letter-sign{text-align:right;font-style:italic;font-size:12px;color:rgba(90,50,0,.7);margin-top:12px}
+.letter-btn{display:block;width:100%;margin-top:16px;padding:13px;border-radius:12px;background:linear-gradient(135deg,var(--or),var(--pk));color:#fff;border:none;font-size:15px;font-weight:700;cursor:pointer}
+#form{background:linear-gradient(165deg,#2a1a08 0%,#1a0d14 75%);padding:0;justify-content:flex-start}
+.form-wrap{width:100%;height:100%;display:flex;flex-direction:column;padding-top:36px;min-height:0}
+.form-scroll{flex:1;overflow-y:scroll;overflow-x:hidden;padding:8px 14px 0;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+.form-card{background:rgba(255,250,240,.97);border-radius:16px;padding:16px 14px;color:#2a1500}
+.form-logo{text-align:center;font-size:15px;font-weight:900;color:#5a3200;margin-bottom:2px}
+.form-sub{text-align:center;font-size:10px;color:rgba(90,50,0,.6);margin-bottom:14px;font-style:italic;line-height:1.4}
+.ff{margin-bottom:13px;border-bottom:1px solid rgba(90,50,0,.1);padding-bottom:11px}
+.ff-lbl{font-size:12px;font-weight:700;color:#5a3200;margin-bottom:6px;display:block}
+.ff-in{width:100%;padding:8px 10px;border:1.5px solid rgba(90,50,0,.25);border-radius:8px;font-size:13px;background:#fff;color:#2a1500}
+.ff-note{font-size:11px;color:#c0392b;font-style:italic;margin-top:5px;min-height:14px;font-weight:600}
+.ff-check{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#2a1500;margin-bottom:6px;cursor:pointer;line-height:1.4}
+.ff-check input{margin-top:2px;width:16px;height:16px;flex-shrink:0}
+.ff-check.dis{opacity:.45}
+.ff-slider{width:100%;margin:6px 0}
+.ff-readonly{background:#f0e8d8;border:1.5px dashed rgba(90,50,0,.3);border-radius:8px;padding:8px 10px;font-size:13px;color:#5a3200;font-weight:600}
+.qnon-esc{transition:transform .25s ease}
+.form-submit{flex-shrink:0;padding:10px 14px 16px}
+#form-send{width:100%;padding:14px;border-radius:12px;background:linear-gradient(135deg,var(--or),var(--pk));color:#fff;border:none;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(255,107,157,.3)}
+#form-send:active{transform:scale(.97)}
+#form-stamp{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:1100;padding:26px;text-align:center}
+.stamp-box{border:5px solid #cc0000;border-radius:10px;padding:14px 28px;transform:rotate(-9deg);color:#cc0000;font-weight:900;font-size:22px;letter-spacing:2px;text-transform:uppercase;animation:stampIn .45s cubic-bezier(.68,-.55,.27,1.55) forwards;margin-bottom:22px}
+@keyframes stampIn{0%{transform:scale(3) rotate(-25deg);opacity:0}100%{transform:scale(1) rotate(-9deg);opacity:1}}
+.stamp-msg{font-size:14px;color:rgba(255,255,255,.92);line-height:1.6;max-width:320px;margin-bottom:22px}
+#stamp-next{padding:13px 36px;border-radius:50px;background:linear-gradient(135deg,var(--or),var(--pk));color:#fff;border:none;font-size:15px;font-weight:700;cursor:pointer}
+#g_aides{background:linear-gradient(165deg,#0a2a1a 0%,#08301f 60%,#051a12 100%)}
+#g_budget{background:linear-gradient(165deg,#1a1a2e 0%,#12122a 100%)}
+#g_reveil{background:linear-gradient(165deg,#2a1f3a 0%,#1a0d24 100%)}
+#g_dej{background:linear-gradient(165deg,#2a1a0a 0%,#1a1005 100%)}
+#g_tenue{background:linear-gradient(165deg,#2a0a2a 0%,#1a051a 100%)}
+#g_sortir{background:linear-gradient(165deg,#0a1a2a 0%,#051020 100%)}
+#g_pourquoi{background:linear-gradient(165deg,#1a1a0a 0%,#101005 100%)}
+#g_legume{background:linear-gradient(165deg,#0a2a0a 0%,#051a05 100%)}
+#g_sieste{background:linear-gradient(165deg,#0a0a1e 0%,#08081a 100%)}
+#g_range{background:linear-gradient(165deg,#2a1a2a 0%,#1a0d1a 100%)}
+#g_dessin{background:linear-gradient(165deg,#0a1a2a 0%,#051525 100%)}
+#g_coucher{background:linear-gradient(165deg,#0a0a20 0%,#050515 100%)}
+#g_projet{background:linear-gradient(165deg,#0a1a1a 0%,#051515 100%)}
+.fitem{position:absolute;font-size:30px;cursor:pointer;z-index:5}
+.dlg-stage{width:308px;height:230px;position:relative;background:rgba(255,255,255,.03);border-radius:20px;overflow:hidden;margin-bottom:12px;display:flex;align-items:flex-end;justify-content:center}
+.dlg-bubble{background:#fff;color:#222;border-radius:16px 16px 16px 4px;padding:12px 15px;font-size:14px;line-height:1.5;max-width:250px;position:absolute;top:16px;left:16px;box-shadow:0 3px 12px rgba(0,0,0,.25);font-weight:600}
+.dlg-opts{display:flex;flex-direction:column;gap:9px;width:100%;max-width:320px}
+.dlg-opt{padding:12px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff;font-size:14px;font-weight:600;cursor:pointer;text-align:left;line-height:1.35}
+.dlg-opt:active{background:rgba(255,255,255,.16)}
+.check-list{width:100%;max-width:330px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.check-item{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:14px;cursor:pointer;transition:all .2s}
+.check-item.done{background:rgba(39,174,96,.15);border-color:rgba(39,174,96,.4);color:rgba(255,255,255,.5);text-decoration:line-through}
+.check-box{width:22px;height:22px;border-radius:6px;border:2px solid rgba(255,255,255,.3);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px}
+.check-item.done .check-box{background:var(--gr);border-color:var(--gr)}
+#quiz{background:radial-gradient(ellipse at 50% 30%,#2a1a05 0%,#1a0d14 75%)}
+.quiz-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,159,69,.2);border-radius:22px;padding:26px 20px 28px;width:100%;max-width:370px;text-align:center}
+.quiz-num{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,159,69,.55);margin-bottom:9px}
+.quiz-q{font-size:18px;font-weight:800;line-height:1.38;margin-bottom:28px;color:#fff}
+.quiz-area{position:relative;min-height:130px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.qbtn{padding:12px 34px;border-radius:50px;font-size:15px;font-weight:700;cursor:pointer;border:none;min-width:150px}
+.qbtn-oui{background:linear-gradient(135deg,#27AE60,#1E8449);color:#fff;box-shadow:0 5px 18px rgba(39,174,96,.35)}
+.qbtn-grey{background:rgba(255,255,255,.07);color:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.08);cursor:not-allowed}
+.quiz-hint{font-size:11px;color:rgba(255,255,255,.26);margin-top:8px;min-height:16px}
+@keyframes glowG{0%,100%{box-shadow:0 5px 18px rgba(39,174,96,.35)}50%{box-shadow:0 8px 28px rgba(39,174,96,.7)}}
+@keyframes shakeB{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#contrat{background:linear-gradient(165deg,#1a0f05 0%,#140a08 100%);padding:0;justify-content:flex-start}
+.ct-wrap{width:100%;height:100%;display:flex;flex-direction:column;padding-top:36px;min-height:0}
+.ct-scroll{flex:1;overflow-y:scroll;overflow-x:hidden;padding:8px 14px 0;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+.ct-card{background:rgba(255,248,235,.98);border-radius:16px;padding:16px 14px;color:#1a0800}
+.ct-title{text-align:center;font-size:15px;font-weight:900;margin-bottom:3px;color:#5a2000}
+.ct-sub{text-align:center;font-size:10px;color:rgba(90,32,0,.6);margin-bottom:13px}
+.ct-art{margin-bottom:10px}
+.ct-art h4{font-size:12px;font-weight:800;color:#5a2000;text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px}
+.ct-art p{font-size:12px;line-height:1.55;color:#2a1000}
+.ct-sign{margin-top:12px;border-top:2px solid rgba(90,32,0,.2);padding-top:11px;text-align:center}
+.ct-sign-lbl{font-size:11px;color:rgba(90,32,0,.6);margin-bottom:7px}
+#signCanvas{border-bottom:2px solid #5a2000;display:block;margin:0 auto;touch-action:none;background:#fff}
+.ct-timer{font-size:10px;color:rgba(90,32,0,.45);margin-top:5px}
+.ct-btns{flex-shrink:0;padding:10px 14px 16px;display:flex;justify-content:center}
+#ct-next{padding:13px 38px;border-radius:50px;background:linear-gradient(135deg,var(--or),var(--pk));color:#fff;border:none;font-size:15px;font-weight:700;cursor:pointer;opacity:0;transition:opacity .4s;box-shadow:0 6px 20px rgba(255,107,157,.3)}
+#ct-next.show{opacity:1}
+#dash{background:radial-gradient(ellipse at 50% 25%,#2a1a05 0%,#1a0d14 78%);padding:0;justify-content:flex-start}
+.dash-wrap{width:100%;height:100%;display:flex;flex-direction:column;padding-top:36px;min-height:0}
+.dash-scroll{flex:1;overflow-y:scroll;overflow-x:hidden;padding:10px 16px 20px;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.dash-hdr{text-align:center;margin-bottom:14px}
+.dash-hdr h2{font-size:20px;font-weight:900;background:linear-gradient(90deg,var(--or),var(--pk));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:3px}
+.dash-hdr p{font-size:11px;color:rgba(255,255,255,.4)}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.kpi{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:13px 12px;text-align:center}
+.kpi-icon{font-size:24px;margin-bottom:4px}
+.kpi-val{font-size:22px;font-weight:900;color:var(--or);line-height:1;margin-bottom:3px}
+.kpi-lbl{font-size:10px;color:rgba(255,255,255,.5);line-height:1.3}
+.coach-box{background:rgba(255,159,69,.08);border:1px solid rgba(255,159,69,.22);border-radius:16px;padding:16px 15px;margin-bottom:14px}
+.coach-hdr{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.coach-hdr span{font-size:20px}
+.coach-hdr b{font-size:13px;color:var(--or)}
+.coach-txt{font-size:13px;line-height:1.65;color:rgba(255,255,255,.88)}
+.dash-final{text-align:center;font-size:13px;line-height:1.72;color:rgba(255,255,255,.9);padding:8px 4px 0}
+.dash-heart{font-size:40px;text-align:center;margin:10px 0;animation:hb 1.5s ease-in-out infinite}
+@keyframes hb{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.hbg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hp{position:absolute;bottom:-40px;animation:hfl linear infinite;opacity:0}
+@keyframes hfl{0%{transform:translateY(0);opacity:0}8%{opacity:.9}85%{opacity:.4}100%{transform:translateY(-110vh) rotate(360deg);opacity:0}}
+</style>
+</head>
+<body>
+
+<div id="rlay"><div id="remo">🎉</div><div id="rmsg"></div><button id="rnxt" onclick="rNext()">Suivant →</button></div>
+
+<div class="sc on" id="intro">
+  <div class="letter">
+    <div class="letter-head">
+      <div class="letter-flag">REPUBLIQUE FRANCAISE</div>
+      <div class="letter-min">Ministere de la Famille, du Repos et des Grasses Matinees</div>
+    </div>
+    <div class="letter-body">
+      <p><b>Madame Raphy,</b></p>
+      <p>Suite a votre decision de cesser toute activite professionnelle, nous avons le plaisir de vous informer que votre dossier a ete transmis a nos services competents.</p>
+      <p>Conformement a l'article 4 de la loi relative aux personnes ayant officiellement trouve la faille, vous etes desormais eligible a un ensemble d'aides financees par les contribuables — dont un certain Mehdi, qui, sans le savoir, participe activement a votre nouveau train de vie.</p>
+      <p>Avant toute chose, merci de bien vouloir completer le formulaire officiel ci-apres avec la plus grande honnetete. Ou pas.</p>
+      <p>Nous vous souhaitons une agreable matinee. Vous l'avez bien meritee. Enfin... c'est vite dit.</p>
+      <div class="letter-sign">Le Service des Aides, de la Sieste et du Systeme D.</div>
+    </div>
+    <button class="letter-btn" onclick="navTo('form',initForm)">Commencer mon dossier 📋</button>
+  </div>
+</div>
+
+<div class="sc" id="form">
+  <div class="prog" style="position:absolute;top:0;left:0;right:0;padding:12px 18px 0"><div class="pt"><div class="pf" style="width:5%"></div></div><div class="pl">Formulaire officiel</div></div>
+  <div class="form-wrap">
+    <div class="form-scroll" id="form-scroll">
+      <div class="form-card">
+        <div class="form-logo">C.A.F.F.T.F.</div>
+        <div class="form-sub">Caisse d'Allocations pour Femmes<br>qui ont Trouve la Faille</div>
+
+        <div class="ff"><label class="ff-check"><input type="checkbox" id="ff-open"><span>Je soussignee Raphy declare arreter de travailler pour "m'occuper d'Ely" (motif valide par l'Etat)</span></label></div>
+
+        <div class="ff"><span class="ff-lbl">1. Motif principal de la demande</span>
+          <select class="ff-in" id="ff1"><option>-- Selectionnez --</option><option>Fatiguee du concept de reveil</option><option>Allergique aux reunions</option><option>Ely exige une presence 24/7</option><option value="all">Toutes ces raisons</option></select>
+          <div class="ff-note" id="ff1n"></div>
+        </div>
+
+        <div class="ff"><span class="ff-lbl">2. Nombre de personnes a charge</span>
+          <div class="ff-readonly">Ely (4 ans, PDG) + Mehdi (mentalement) = <b>2,5</b></div>
+        </div>
+
+        <div class="ff"><span class="ff-lbl">3. Revenus mensuels declares</span>
+          <input class="ff-in" id="ff3" placeholder="Entrez un montant..." inputmode="numeric">
+          <div class="ff-note" id="ff3n"></div>
+        </div>
+
+        <div class="ff"><span class="ff-lbl">4. Motivation a retravailler</span>
+          <input type="range" class="ff-slider" id="ff4" min="0" max="100" value="50">
+          <div class="ff-note" id="ff4n">Deplacez le curseur...</div>
+        </div>
+
+        <div class="ff"><span class="ff-lbl">5. Temps en pyjama par jour (heures)</span>
+          <input type="range" class="ff-slider" id="ff5" min="0" max="24" value="18">
+          <div class="ff-note" id="ff5n">Minimum : 18h</div>
+        </div>
+
+        <div class="ff"><span class="ff-lbl">6. Competences actuelles</span>
+          <label class="ff-check"><input type="checkbox" checked><span>Negocier avec une enfant de 4 ans</span></label>
+          <label class="ff-check"><input type="checkbox" checked><span>Regarder le meme episode 40 fois</span></label>
+          <label class="ff-check"><input type="checkbox" checked><span>Faire semblant de dormir</span></label>
+          <label class="ff-check dis"><input type="checkbox" disabled><span>Retourner travailler</span></label>
+        </div>
+
+        <div class="ff"><span class="ff-lbl">7. Aides souhaitees</span>
+          <label class="ff-check"><input type="checkbox" checked><span>APL</span></label>
+          <label class="ff-check"><input type="checkbox" checked><span>Allocations familiales</span></label>
+          <label class="ff-check"><input type="checkbox" checked><span>Prime de repos</span></label>
+          <label class="ff-check"><input type="checkbox" checked><span>Cheque calins</span></label>
+          <label class="ff-check"><input type="checkbox" checked><span>Tout, tant qu'a faire</span></label>
+        </div>
+
+        <div class="ff"><span class="ff-lbl">8. Contribuable designe pour financer ce dossier</span>
+          <div class="ff-readonly">MEHDI <span style="font-weight:400;font-style:italic">(il n'a pas ete consulte)</span></div>
+        </div>
+
+        <div class="ff"><span class="ff-lbl">9. Estimation de retour a l'emploi</span>
+          <select class="ff-in" id="ff9"><option>-- Selectionnez --</option><option>Jamais</option><option>Apres la sieste</option><option>Quand Ely aura 18 ans</option><option value="ov">On verra</option></select>
+          <div class="ff-note" id="ff9n"></div>
+        </div>
+
+        <div class="ff"><span class="ff-lbl">10. Cafes bus chauds par jour</span>
+          <input type="range" class="ff-slider" id="ff10" min="0" max="5" value="0">
+          <div class="ff-note" id="ff10n">Realiste : un cafe de maman ne se boit jamais chaud.</div>
+        </div>
+
+        <div class="ff"><span class="ff-lbl">11. Situation familiale</span>
+          <select class="ff-in" id="ff11"><option>-- Selectionnez --</option><option>Mariee</option><option>En couple</option><option value="c">C'est complique mais il paie donc ca va</option></select>
+          <div class="ff-note" id="ff11n"></div>
+        </div>
+
+        <div class="ff"><span class="ff-lbl">12. Passion principale declaree</span>
+          <label class="ff-check"><input type="checkbox" checked><span>Mes projets perso (que je vais VRAIMENT commencer)</span></label>
+          <label class="ff-check"><input type="checkbox" checked><span>Regarder Ely grandir</span></label>
+          <label class="ff-check"><input type="checkbox"><span>Faire semblant d'etre occupee</span></label>
+        </div>
+
+        <div class="ff"><span class="ff-lbl">13. Declarez-vous vos siestes aux impots ?</span>
+          <label class="ff-check"><input type="radio" name="ff13"><span>Oui</span></label>
+          <label class="ff-check"><input type="radio" name="ff13" checked><span>Non (ca ne les regarde pas)</span></label>
+        </div>
+
+        <div class="ff"><span class="ff-lbl">14. Acceptez-vous les controles surprises de la belle-mere ?</span>
+          <div style="position:relative;min-height:50px" id="ff14zone">
+            <button class="ibtn ibtn-ok" style="min-width:90px" onclick="ff14ok()">OUI</button>
+            <button class="ibtn ibtn-ko qnon-esc" id="ff14non" style="min-width:90px;position:absolute;left:120px;top:0">NON</button>
+          </div>
+          <div class="ff-note" id="ff14n"></div>
+        </div>
+
+        <div class="ff"><span class="ff-lbl">15. Engagement sur l'honneur</span>
+          <div style="font-size:12px;font-style:italic;color:#5a3200;line-height:1.5">"Je jure de profiter pleinement de cette nouvelle vie, de bien m'occuper d'Ely, et de laisser Mehdi payer en silence."</div>
+          <label class="ff-check" style="margin-top:8px"><input type="checkbox" id="ff15"><span>J'accepte les termes ci-dessus</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="form-submit">
+      <button id="form-send" onclick="submitForm()">ENVOYER LE DOSSIER 📨</button>
+    </div>
+  </div>
+</div>
+
+<div id="form-stamp">
+  <div class="stamp-box">Dossier Accepte</div>
+  <div class="stamp-msg" id="stamp-msg"></div>
+  <button id="stamp-next" onclick="afterForm()">Continuer →</button>
+</div>
+
+<div class="sc" id="g_aides">
+  <div class="prog"><div class="pt"><div class="pf" style="width:11%"></div></div><div class="pl">Etape 2 / 15</div></div>
+  <div class="hbtn" onclick="th('ha')">?</div><div class="htip" id="ha">Attrape toutes les aides qui tombent !</div>
+  <div class="gtitle">La chasse aux aides !</div>
+  <div class="gsub">Attrape les enveloppes de l'Etat</div>
+  <div class="row">
+    <div><div class="slbl">Recuperees</div><div><span class="snum" id="sc-aides">0</span><span class="stot">/10</span></div></div>
+    <svg width="62" height="62" viewBox="0 0 72 72" style="overflow:visible">
+      <circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="5"/>
+      <circle id="tr-aides" cx="36" cy="36" r="30" fill="none" stroke="#27AE60" stroke-width="5" stroke-dasharray="188.5" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 36 36)"/>
+      <text id="tn-aides" x="36" y="43" text-anchor="middle" fill="white" font-size="18" font-weight="800" font-family="Arial">20</text>
+    </svg>
+  </div>
+  <div class="arena" id="arena-aides" style="width:308px;height:300px;border:1px solid rgba(39,174,96,.18)">
+    <div id="mehdi-run" style="position:absolute;bottom:4px;font-size:26px;pointer-events:none">🏃💨</div>
+    <div style="position:absolute;bottom:6px;right:8px;font-size:34px;pointer-events:none">👛</div>
+  </div>
+  <div class="nav-row"><button class="nbtn" onclick="navTo('form',initForm)">← Retour</button><button class="nbtn nx" onclick="skipAides()">Passer →</button></div>
+</div>
+
+<div class="sc" id="g_budget">
+  <div class="prog"><div class="pt"><div class="pf" style="width:17%"></div></div><div class="pl">Etape 3 / 15</div></div>
+  <div class="hbtn" onclick="th('hb')">?</div><div class="htip" id="hb">Tape le graphique pour reveler ou vont les impots !</div>
+  <div class="gtitle">Repartition du budget</div>
+  <div class="gsub" id="budget-sub">Ou vont les impots de Mehdi ?</div>
+  <canvas id="budgetCanvas" width="260" height="260" style="touch-action:none"></canvas>
+  <div id="budget-legend" style="margin-top:10px;font-size:12px;color:rgba(255,255,255,.6);text-align:center;min-height:20px"></div>
+  <div class="nav-row"><button class="nbtn" onclick="navTo('g_aides',initAides)">← Retour</button><button class="nbtn nx" onclick="skipBudget()">Passer →</button></div>
+</div>
+
+<div class="sc" id="g_reveil">
+  <div class="prog"><div class="pt"><div class="pf" style="width:23%"></div></div><div class="pl">Etape 4 / 15</div></div>
+  <div class="heure">6h47</div>
+  <div class="gtitle" style="margin-top:12px">Le reveil surprise !</div>
+  <div class="gsub" id="reveil-sub">Rendors-toi... si tu peux</div>
+  <div id="reveil-stage" style="width:308px;height:300px;position:relative;background:rgba(255,255,255,.03);border-radius:20px;overflow:hidden;display:flex;align-items:center;justify-content:center">
+    <div id="reveil-ely" style="position:absolute;transition:all .3s ease"></div>
+    <div id="reveil-txt" style="position:absolute;top:16px;background:#fff;color:#222;padding:10px 14px;border-radius:14px;font-weight:700;font-size:15px;box-shadow:0 3px 12px rgba(0,0,0,.3);z-index:6"></div>
+  </div>
+  <button id="reveil-snooze" style="margin-top:14px;padding:14px 40px;border-radius:50px;background:linear-gradient(135deg,#5a4a8a,#3a2a6a);color:#fff;border:none;font-size:16px;font-weight:700;cursor:pointer">😴 Snooze (5 min)</button>
+  <div class="nav-row"><button class="nbtn" onclick="navTo('g_budget',initBudget)">← Retour</button><button class="nbtn nx" onclick="skipReveil()">Passer →</button></div>
+</div>
+
+<div class="sc" id="g_dej">
+  <div class="prog"><div class="pt"><div class="pf" style="width:29%"></div></div><div class="pl">Etape 5 / 15</div></div>
+  <div class="heure">7h15</div>
+  <div class="gtitle" style="margin-top:12px">Le petit dej impossible</div>
+  <div class="gsub">Devine ce qu'Ely veut vraiment</div>
+  <div class="dlg-stage" id="dej-stage">
+    <div class="dlg-bubble" id="dej-bubble">...</div>
+    <div id="dej-ely" style="margin-bottom:6px"></div>
+  </div>
+  <div class="dlg-opts" id="dej-opts"></div>
+  <div class="nav-row"><button class="nbtn" onclick="navTo('g_reveil',initReveil)">← Retour</button><button class="nbtn nx" onclick="skipDej()">Passer →</button></div>
+</div>
+
+<div class="sc" id="g_tenue">
+  <div class="prog"><div class="pt"><div class="pf" style="width:35%"></div></div><div class="pl">Etape 6 / 15</div></div>
+  <div class="heure">8h00</div>
+  <div class="gtitle" style="margin-top:12px">Le debat vestimentaire</div>
+  <div class="gsub" id="tenue-sub">Habille Ely (logique de 4 ans)</div>
+  <div class="item-card" id="tenue-card">
+    <span class="item-emoji" id="tenue-emoji">👗</span>
+    <div class="item-name" id="tenue-name">Robe de princesse</div>
+    <div class="item-btns">
+      <button class="ibtn ibtn-ok" onclick="tenueChoice(true)">Ely valide ✅</button>
+      <button class="ibtn ibtn-ko" onclick="tenueChoice(false)">Ely refuse ❌</button>
+    </div>
+  </div>
+  <div id="tenue-score" style="font-size:12px;color:rgba(255,255,255,.35);margin-top:8px">Score : 0 / 0</div>
+  <div class="nav-row"><button class="nbtn" onclick="navTo('g_dej',initDej)">← Retour</button><button class="nbtn nx" onclick="skipTenue()">Passer →</button></div>
+</div>
+
+<div class="sc" id="g_sortir">
+  <div class="prog"><div class="pt"><div class="pf" style="width:41%"></div></div><div class="pl">Etape 7 / 15</div></div>
+  <div class="heure" id="sortir-heure">8h45</div>
+  <div class="gtitle" style="margin-top:12px">Sortir de la maison !</div>
+  <div class="gsub" id="sortir-sub">Coche tout pour partir... si tu peux</div>
+  <div class="check-list" id="sortir-list"></div>
+  <div id="sortir-msg" style="font-size:12px;color:rgba(255,159,69,.7);text-align:center;min-height:16px"></div>
+  <div class="nav-row"><button class="nbtn" onclick="navTo('g_tenue',initTenue)">← Retour</button><button class="nbtn nx" onclick="skipSortir()">Passer →</button></div>
+</div>
+
+<div class="sc" id="g_pourquoi">
+  <div class="prog"><div class="pt"><div class="pf" style="width:47%"></div></div><div class="pl">Etape 8 / 15</div></div>
+  <div class="heure">10h30</div>
+  <div class="gtitle" style="margin-top:12px">Le tribunal des pourquoi</div>
+  <div class="gsub" id="pourquoi-sub">Reponds a Ely... bon courage</div>
+  <div class="dlg-stage" id="pourquoi-stage" style="height:200px">
+    <div class="dlg-bubble" id="pourquoi-bubble">Pourquoi ?</div>
+    <div id="pourquoi-ely" style="margin-bottom:6px"></div>
+  </div>
+  <div style="font-size:13px;color:rgba(255,255,255,.5);margin-bottom:8px">Pourquoi repondus : <b id="pourquoi-count" style="color:var(--or);font-size:18px">0</b></div>
+  <div class="dlg-opts" id="pourquoi-opts"></div>
+  <div class="nav-row"><button class="nbtn" onclick="navTo('g_sortir',initSortir)">← Retour</button><button class="nbtn nx" onclick="skipPourquoi()">Passer →</button></div>
+</div>
+
+<div class="sc" id="g_legume">
+  <div class="prog"><div class="pt"><div class="pf" style="width:53%"></div></div><div class="pl">Etape 9 / 15</div></div>
+  <div class="heure">12h00</div>
+  <div class="gtitle" style="margin-top:12px">Operation legume</div>
+  <div class="gsub" id="legume-sub">Fais manger le petit pois a Ely</div>
+  <div class="arena" id="arena-legume" style="width:308px;height:290px;border:1px solid rgba(39,174,96,.18);touch-action:none">
+    <div id="ely-mouth" style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:44px;pointer-events:none">😋</div>
+  </div>
+  <button id="dino-btn" style="margin-top:10px;padding:11px 26px;border-radius:50px;background:linear-gradient(135deg,#27AE60,#1a8c50);color:#fff;border:none;font-size:14px;font-weight:700;cursor:pointer;display:none">🦕 Deguiser en dinosaure</button>
+  <div class="nav-row"><button class="nbtn" onclick="navTo('g_pourquoi',initPourquoi)">← Retour</button><button class="nbtn nx" onclick="skipLegume()">Passer →</button></div>
+</div>
+
+<div class="sc" id="g_sieste">
+  <div class="prog"><div class="pt"><div class="pf" style="width:59%"></div></div><div class="pl">Etape 10 / 15</div></div>
+  <div class="heure">14h00</div>
+  <div class="gtitle" style="margin-top:12px">La sieste qui n'existe pas</div>
+  <div class="gsub" id="sieste-sub">Gere les excuses pour qu'elle dorme</div>
+  <div class="row">
+    <div><div class="slbl">Temps restant</div><div><span class="snum" id="sieste-num" style="font-size:34px">15</span><span class="stot">s</span></div></div>
+    <div style="font-size:38px" id="sieste-face">😣</div>
+  </div>
+  <div class="arena" id="arena-sieste" style="width:308px;height:250px;border:1px solid rgba(255,255,255,.1)"></div>
+  <div class="nav-row"><button class="nbtn" onclick="navTo('g_legume',initLegume)">← Retour</button><button class="nbtn nx" onclick="skipSieste()">Passer →</button></div>
+</div>
+
+<div class="sc" id="g_range">
+  <div class="prog"><div class="pt"><div class="pf" style="width:65%"></div></div><div class="pl">Etape 11 / 15</div></div>
+  <div class="heure">16h00</div>
+  <div class="gtitle" style="margin-top:12px">Range avant le carnage !</div>
+  <div class="gsub">30 secondes pour tout ranger</div>
+  <div class="row">
+    <div><div class="slbl">Ranges</div><div><span class="snum" id="sc-range">0</span><span class="stot">/12</span></div></div>
+    <svg width="62" height="62" viewBox="0 0 72 72" style="overflow:visible">
+      <circle cx="36" cy="36" r="30" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="5"/>
+      <circle id="tr-range" cx="36" cy="36" r="30" fill="none" stroke="#9B59B6" stroke-width="5" stroke-dasharray="188.5" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 36 36)"/>
+      <text id="tn-range" x="36" y="43" text-anchor="middle" fill="white" font-size="18" font-weight="800" font-family="Arial">30</text>
+    </svg>
+  </div>
+  <div class="arena" id="arena-range" style="width:308px;height:280px;border:1px solid rgba(155,89,182,.2)">
+    <div style="position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:40px;pointer-events:none">📦</div>
+  </div>
+  <div class="nav-row"><button class="nbtn" onclick="navTo('g_sieste',initSieste)">← Retour</button><button class="nbtn nx" onclick="skipRange()">Passer →</button></div>
+</div>
+
+<div class="sc" id="g_dessin">
+  <div class="prog"><div class="pt"><div class="pf" style="width:71%"></div></div><div class="pl">Etape 12 / 15</div></div>
+  <div class="heure">17h30</div>
+  <div class="gtitle" style="margin-top:12px">Le meme dessin anime</div>
+  <div class="gsub" id="dessin-sub">Tape en rythme pour survivre</div>
+  <div style="width:280px;height:10px;background:rgba(255,255,255,.1);border-radius:50px;overflow:hidden;margin-bottom:8px"><div id="dessin-prog" style="height:100%;width:0%;background:linear-gradient(90deg,var(--or),var(--pk));transition:width .3s"></div></div>
+  <div style="font-size:12px;color:rgba(255,255,255,.5);margin-bottom:10px" id="dessin-react">Trop chou...</div>
+  <div class="arena" id="arena-dessin" style="width:308px;height:250px;border:1px solid rgba(255,159,69,.2);touch-action:none"></div>
+  <div class="nav-row"><button class="nbtn" onclick="navTo('g_range',initRange)">← Retour</button><button class="nbtn nx" onclick="skipDessin()">Passer →</button></div>
+</div>
+
+<div class="sc" id="g_coucher">
+  <div class="prog"><div class="pt"><div class="pf" style="width:78%"></div></div><div class="pl">Etape 13 / 15</div></div>
+  <div class="heure">20h00</div>
+  <div class="gtitle" style="margin-top:12px">Le coucher final</div>
+  <div class="gsub" id="coucher-sub">La derniere epreuve du jour</div>
+  <div id="coucher-stage" style="width:308px;height:320px;position:relative;background:#0a0a20;border-radius:20px;overflow:hidden"></div>
+  <div class="nav-row"><button class="nbtn" onclick="navTo('g_dessin',initDessin)">← Retour</button><button class="nbtn nx" onclick="skipCoucher()">Passer →</button></div>
+</div>
+
+<div class="sc" id="g_projet">
+  <div class="prog"><div class="pt"><div class="pf" style="width:84%"></div></div><div class="pl">Etape 14 / 15</div></div>
+  <div class="heure">22h00</div>
+  <div class="gtitle" style="margin-top:12px">Enfin... tes projets perso !</div>
+  <div class="gsub" id="projet-sub">Avance sur tes projets. Bonne chance</div>
+  <div style="width:280px;margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.5);margin-bottom:4px"><span>Avancement projet perso</span><span id="projet-pct">0%</span></div>
+    <div style="height:14px;background:rgba(255,255,255,.1);border-radius:50px;overflow:hidden"><div id="projet-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#3498DB,#2ECC71);transition:width .2s"></div></div>
+  </div>
+  <button id="projet-work" style="padding:16px 44px;border-radius:50px;background:linear-gradient(135deg,#3498DB,#2980b9);color:#fff;border:none;font-size:16px;font-weight:700;cursor:pointer;margin-bottom:8px">💻 Travailler</button>
+  <div class="arena" id="arena-projet" style="width:308px;height:190px;border:1px solid rgba(52,152,219,.2);touch-action:none"></div>
+  <div class="nav-row"><button class="nbtn" onclick="navTo('g_coucher',initCoucher)">← Retour</button><button class="nbtn nx" onclick="skipProjet()">Passer →</button></div>
+</div>
+
+<div class="sc" id="quiz">
+  <div class="prog"><div class="pt"><div class="pf" id="qpf" style="width:88%"></div></div><div class="pl" id="qpl">Quiz 1 / 4</div></div>
+  <div class="quiz-card">
+    <div class="quiz-num" id="qnum">Question 1 / 4</div>
+    <div class="quiz-q" id="qq">?</div>
+    <div class="quiz-area" id="qarea"></div>
+    <div class="quiz-hint" id="qhint"></div>
+  </div>
+</div>
+
+<div class="sc" id="contrat">
+  <div class="prog" style="position:absolute;top:0;left:0;right:0;padding:12px 18px 0"><div class="pt"><div class="pf" style="width:96%"></div></div><div class="pl">Contrat d'embauche</div></div>
+  <div class="ct-wrap">
+    <div class="ct-scroll" id="ct-scroll">
+      <div class="ct-card">
+        <div class="ct-title">CONTRAT D'EMBAUCHE — MAMAN CORP</div>
+        <div class="ct-sub">Entre Maman Corp (represente par Ely, 4 ans) et La Signataire (Raphy)</div>
+        <div class="ct-art"><h4>Article 1 — Du poste</h4><p>La Signataire est nommee Directrice Generale du Foyer et de l'Enfance. Poste a temps plein, illimite, non negociable.</p></div>
+        <div class="ct-art"><h4>Article 2 — De la hierarchie</h4><p>La superieure hierarchique directe est Ely, 4 ans. Ses decisions sont sans appel, meme les plus absurdes, surtout les plus absurdes.</p></div>
+        <div class="ct-art"><h4>Article 3 — Des horaires</h4><p>Service 24h/24, 7j/7. Reveils nocturnes inclus. Les pauses sont theoriques et peuvent etre annulees a tout moment par la Direction (Ely).</p></div>
+        <div class="ct-art"><h4>Article 4 — Des aides</h4><p>La Signataire percevra les aides de l'Etat, genereusement financees par les impots de Mehdi, qui continuera d'aller travailler avec le sourire. Ou pas.</p></div>
+        <div class="ct-art"><h4>Article 5 — Des repas</h4><p>La Signataire s'engage a preparer des legumes, si necessaire deguises en dinosaures, jusqu'a acceptation par la Direction.</p></div>
+        <div class="ct-art"><h4>Article 6 — Des dessins animes</h4><p>La Signataire rejouera le meme episode autant de fois qu'Ely l'exige, sans soupirer, sans craquer, sans fuir.</p></div>
+        <div class="ct-art"><h4>Article 7 — Des projets perso</h4><p>La Signataire dispose officiellement de 2 secondes de temps libre par jour pour avancer sur ses projets personnels. A utiliser avec sagesse.</p></div>
+        <div class="ct-art"><h4>Article 8 — Du pyjama</h4><p>Le port du pyjama est autorise, voire encourage, jusqu'a 18h minimum. Au-dela, c'est un exploit.</p></div>
+        <div class="ct-art"><h4>Article 9 — De l'autorite</h4><p>En cas de conflit avec la Direction, se referer a l'Article 2. La Direction a toujours raison.</p></div>
+        <div class="ct-art"><h4>Article 10 — De la duree</h4><p>Contrat conclu a vie. Ou au minimum jusqu'aux 18 ans d'Ely. Aucune demission ne sera acceptee. Les calins compensent le salaire.</p></div>
+        <div class="ct-sign">
+          <div class="ct-sign-lbl">Signature de La Signataire</div>
+          <canvas id="signCanvas" width="240" height="70"></canvas>
+          <div class="ct-timer" id="ct-timer">Signature automatique dans 10s...</div>
+          <div id="ct-stamp" style="display:none;text-align:center;margin-top:6px">
+            <div style="display:inline-block;border:4px solid #cc0000;border-radius:8px;padding:5px 14px;transform:rotate(-8deg);color:#cc0000;font-weight:900;font-size:13px;letter-spacing:1px;text-transform:uppercase">SIGNE ET APPROUVE</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ct-btns"><button id="ct-next" onclick="contractNext()">Suivant →</button></div>
+  </div>
+</div>
+
+<div class="sc" id="dash">
+  <div class="hbg" id="hbg-dash"></div>
+  <div class="dash-wrap">
+    <div class="dash-scroll">
+      <div class="dash-hdr">
+        <h2>Bilan de la journee</h2>
+        <p>Maman Corp — Rapport quotidien</p>
+      </div>
+      <div class="kpi-grid" id="kpi-grid"></div>
+      <div class="coach-box">
+        <div class="coach-hdr"><span>🧠</span><b>Coach Maman</b></div>
+        <div class="coach-txt" id="coach-txt"></div>
+      </div>
+      <div class="dash-heart">❤️</div>
+      <div class="dash-final" id="dash-final"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var _IS=[],_TS=[],_raf=null;
+function sint(f,d){var id=setInterval(f,d);_IS.push(id);return id}
+function sto(f,d){var id=setTimeout(f,d);_TS.push(id);return id}
+function stopAll(){_IS.forEach(clearInterval);_TS.forEach(clearTimeout);_IS=[];_TS=[];if(_raf){cancelAnimationFrame(_raf);_raf=null}try{speechSynthesis.cancel()}catch(e){}}
+
+var _ac=null;
+function AC(){if(!_ac)_ac=new(window.AudioContext||window.webkitAudioContext)();return _ac}
+function beep(o){try{var a=AC(),os=a.createOscillator(),g=a.createGain();os.connect(g);g.connect(a.destination);os.type=o.t||'sine';if(o.f)os.frequency.value=o.f;if(o.sw){os.frequency.setValueAtTime(o.sw[0],a.currentTime);os.frequency.exponentialRampToValueAtTime(o.sw[1],a.currentTime+(o.d||.15))}g.gain.setValueAtTime(o.v||.28,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+(o.d||.15));os.start();os.stop(a.currentTime+(o.d||.15))}catch(e){}}
+var S={
+  pop:function(){beep({sw:[1400,380],d:.14,v:.34})},
+  good:function(){beep({sw:[600,900],d:.2,v:.28})},
+  win:function(){[523,659,784,1047].forEach(function(f,i){sto(function(){beep({f:f,d:.22,v:.32})},i*90)})},
+  miss:function(){beep({sw:[300,140],t:'sawtooth',d:.24,v:.22})},
+  wrong:function(){beep({sw:[250,100],t:'sawtooth',d:.3,v:.25})},
+  ding:function(){beep({f:1200,d:.15,v:.3})},
+  cash:function(){beep({sw:[900,1300],d:.16,v:.3})},
+  cry:function(){beep({sw:[700,300],t:'sawtooth',d:.35,v:.3})},
+  tap:function(){beep({f:800,d:.07,v:.2})}
+};
+
+var _frV=null;
+function loadVoices(){var vx=speechSynthesis.getVoices();_frV=vx.find(function(v){return v.lang.startsWith('fr')&&/thomas|amelie|marie|juliette/i.test(v.name)})||vx.find(function(v){return v.lang.startsWith('fr')})||null}
+function stripEmoji(t){return t.replace(/[\u{1F000}-\u{1FFFF}]/gu,'').replace(/[\u{2600}-\u{27FF}]/gu,'').replace(/[\u{2300}-\u{23FF}]/gu,'').replace(/[\uFE0F\u200D]/g,'').replace(/\s+/g,' ').trim()}
+function say(t,p){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(stripEmoji(t));u.lang='fr-FR';u.rate=.92;u.pitch=p||1.0;u.volume=1;if(_frV)u.voice=_frV;speechSynthesis.speak(u)}catch(e){}}
+
+function go(id){document.querySelectorAll('.sc.on').forEach(function(s){s.classList.remove('on')});document.getElementById(id).classList.add('on')}
+function navTo(id,fn){stopAll();go(id);if(fn)sto(fn,420)}
+function th(id){var el=document.getElementById(id);el.classList.toggle('vis');if(el.classList.contains('vis'))sto(function(){el.classList.remove('vis')},3400)}
+
+var _rCb=null;
+function result(emo,msg,cb){var ov=document.getElementById('rlay'),em=document.getElementById('remo'),tx=document.getElementById('rmsg');em.textContent=emo;em.classList.remove('pop');tx.textContent=msg;_rCb=cb;ov.classList.add('vis');requestAnimationFrame(function(){requestAnimationFrame(function(){em.classList.add('pop')})});S.win();confetti();say(msg,1.0)}
+function rNext(){document.getElementById('rlay').classList.remove('vis');if(_rCb){sto(_rCb,350);_rCb=null}}
+function confetti(){var c=['#FF9F45','#FF6B9D','#FFC23C','#27AE60','#9B59B6','#3498DB'];for(var i=0;i<50;i++){var el=document.createElement('div');el.className='cft';el.style.cssText='left:'+Math.random()*100+'vw;width:'+(6+Math.random()*8)+'px;height:'+(6+Math.random()*8)+'px;background:'+c[i%c.length]+';border-radius:'+(Math.random()>.5?'50%':'2px')+';animation-duration:'+(1.4+Math.random()*1.8)+'s;animation-delay:'+(Math.random()*.4)+'s;';document.body.appendChild(el);el.addEventListener('animationend',function(){this.remove()})}}
+function tring(r,n,v,tot,col){var re=document.getElementById(r),ne=document.getElementById(n);if(re){re.style.strokeDashoffset=188.5*(1-v/tot);re.style.stroke=v<=5?'#FF4444':col}if(ne)ne.textContent=Math.max(0,v)}
+function initHearts(hid){var bg=document.getElementById(hid);if(!bg)return;var hx=['❤️','💕','💗','🌸','✨','💛','🧡'],idx=0;sint(function(){var h=document.createElement('div');h.className='hp';h.textContent=hx[idx++%hx.length];h.style.left=Math.random()*100+'%';h.style.fontSize=(12+Math.random()*16)+'px';var d=3.5+Math.random()*3.5;h.style.animationDuration=d+'s';h.style.animationDelay=Math.random()*1.2+'s';bg.appendChild(h);setTimeout(function(){h.remove()},(d+2)*1000)},560)}
+
+function mkEly(){var s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('width','72');s.setAttribute('height','92');s.setAttribute('viewBox','0 0 72 92');
+  s.innerHTML='<rect x="26" y="72" width="9" height="15" rx="4.5" fill="#F5C9A0"/><rect x="37" y="72" width="9" height="15" rx="4.5" fill="#F5C9A0"/><ellipse cx="30.5" cy="88" rx="7" ry="4" fill="#E74C3C"/><ellipse cx="41.5" cy="88" rx="7" ry="4" fill="#E74C3C"/>'
+    +'<path d="M20 46 Q22 60 21 74 L51 74 Q50 60 52 46 Z" fill="#FF6B9D"/><ellipse cx="36" cy="52" rx="16" ry="4" fill="#E8558A" opacity=".5"/>'
+    +'<circle cx="30" cy="60" r="2" fill="#fff" opacity=".7"/><circle cx="40" cy="64" r="2" fill="#fff" opacity=".7"/><circle cx="35" cy="68" r="2" fill="#fff" opacity=".7"/>'
+    +'<path d="M22 48 Q13 56 15 66" stroke="#F5C9A0" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M50 48 Q59 56 57 66" stroke="#F5C9A0" stroke-width="6" fill="none" stroke-linecap="round"/>'
+    +'<ellipse cx="36" cy="34" rx="19" ry="18" fill="#F5C9A0"/>'
+    +'<ellipse cx="24" cy="38" rx="5" ry="3.5" fill="#FF9999" opacity=".5"/><ellipse cx="48" cy="38" rx="5" ry="3.5" fill="#FF9999" opacity=".5"/>'
+    +'<circle cx="16" cy="26" r="10" fill="#6B3A1A"/><circle cx="56" cy="26" r="10" fill="#6B3A1A"/>'
+    +'<path d="M20 18 Q36 6 52 18 Q50 22 36 20 Q22 22 20 18Z" fill="#6B3A1A"/><ellipse cx="36" cy="18" rx="20" ry="9" fill="#5A2F14"/>'
+    +'<circle cx="19" cy="20" r="3.5" fill="#FFD93C"/><circle cx="53" cy="20" r="3.5" fill="#FFD93C"/>'
+    +'<ellipse cx="29" cy="33" rx="4.5" ry="5.5" fill="#fff"/><ellipse cx="43" cy="33" rx="4.5" ry="5.5" fill="#fff"/>'
+    +'<circle cx="29.5" cy="34" r="3.3" fill="#4A2810"/><circle cx="43.5" cy="34" r="3.3" fill="#4A2810"/>'
+    +'<circle cx="30.5" cy="32.5" r="1.3" fill="#fff"/><circle cx="44.5" cy="32.5" r="1.3" fill="#fff"/>'
+    +'<path d="M25 26 Q29 24 33 26" stroke="#5A2F14" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M39 26 Q43 24 47 26" stroke="#5A2F14" stroke-width="1.5" fill="none" stroke-linecap="round"/>'
+    +'<path d="M30 42 Q36 47 42 42" stroke="#D14F6E" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+  return s}
+function mkRaphy(){var s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('width','76');s.setAttribute('height','96');s.setAttribute('viewBox','0 0 80 100');s.innerHTML='<rect x="21" y="74" width="13" height="22" rx="6.5" fill="#111122"/><rect x="46" y="74" width="13" height="22" rx="6.5" fill="#111122"/><ellipse cx="27.5" cy="96" rx="9" ry="5" fill="#111"/><ellipse cx="52.5" cy="96" rx="9" ry="5" fill="#111"/><path d="M15 41 Q17 53 16 74 L64 74 Q63 53 65 41 Z" fill="#111122"/><path d="M17 46 Q5 59 7 71" stroke="#F5C9A0" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M63 46 Q75 59 73 71" stroke="#F5C9A0" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="7" cy="72" rx="6.5" ry="6" fill="#EDB890"/><ellipse cx="73" cy="72" rx="6.5" ry="6" fill="#EDB890"/><rect x="33" y="31" width="14" height="14" rx="7" fill="#F5C9A0"/><ellipse cx="40" cy="22" rx="23" ry="22" fill="#F5C9A0"/><ellipse cx="21" cy="27" rx="7" ry="4.5" fill="#FF9999" opacity=".36"/><ellipse cx="59" cy="27" rx="7" ry="4.5" fill="#FF9999" opacity=".36"/><rect x="17" y="4" width="46" height="21" rx="9" fill="#C72366"/><rect x="16" y="12" width="9" height="24" rx="4.5" fill="#C72366"/><rect x="55" y="12" width="9" height="24" rx="4.5" fill="#C72366"/><ellipse cx="40" cy="6" rx="23" ry="10" fill="#A8194E"/><rect x="22" y="18" width="15" height="9" rx="4.5" fill="#111" opacity=".93"/><rect x="43" y="18" width="15" height="9" rx="4.5" fill="#111" opacity=".93"/><line x1="37" y1="22.5" x2="43" y2="22.5" stroke="#222" stroke-width="2"/><path d="M32 33 Q40 38 48 33" stroke="#CC4466" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="17" cy="24" r="3" fill="#FFD700"/><circle cx="63" cy="24" r="3" fill="#FFD700"/>';return s}
+
+function initForm(){
+  document.getElementById('form-scroll').scrollTop=0;
+  document.getElementById('form-stamp').style.display='none';
+  say("Bienvenue dans ton dossier officiel. Remplis chaque champ avec la plus grande honnetete. Ou pas.",1.0);
+  ['ff-open','ff15'].forEach(function(id){var e=document.getElementById(id);if(e)e.checked=false});
+  var ff3=document.getElementById('ff3');if(ff3)ff3.value='';
+  ['ff1n','ff3n','ff9n','ff11n','ff14n'].forEach(function(id){var e=document.getElementById(id);if(e)e.textContent=''});
+  var ff1=document.getElementById('ff1');ff1.onchange=function(){document.getElementById('ff1n').textContent=ff1.value==='all'?"Excellent choix. Tres realiste.":ff1.selectedIndex>0?"Acceptable... mais 'toutes ces raisons' serait plus honnete.":""};
+  ff3.oninput=function(){document.getElementById('ff3n').textContent="On va dire 0 pour toucher le maximum. Ne me remercie pas."};
+  var ff4=document.getElementById('ff4');ff4.oninput=function(){document.getElementById('ff4n').textContent="Soyons honnetes.";};ff4.onchange=function(){ff4.value=0;document.getElementById('ff4n').textContent="Voila. 0%. C'est mieux.";};
+  var ff5=document.getElementById('ff5');ff5.oninput=function(){if(ff5.value<18){ff5.value=18;document.getElementById('ff5n').textContent="Impossible de descendre sous 18h.";}else document.getElementById('ff5n').textContent=ff5.value+"h de pyjama. Parfait.";};
+  var ff9=document.getElementById('ff9');ff9.onchange=function(){if(ff9.value!=='ov'){sto(function(){ff9.value='ov';document.getElementById('ff9n').textContent="On a corrige pour vous : 'On verra'.";},400);}else document.getElementById('ff9n').textContent="Reponse ideale.";};
+  var ff10=document.getElementById('ff10');ff10.oninput=function(){ff10.value=0;document.getElementById('ff10n').textContent="Un cafe de maman ne se boit jamais chaud. C'est scientifique.";};
+  var ff11=document.getElementById('ff11');ff11.onchange=function(){document.getElementById('ff11n').textContent=ff11.value==='c'?"La reponse la plus sincere du formulaire.":""};
+}
+function ff14ok(){document.getElementById('ff14n').textContent="Bonne reponse. La belle-mere approuve.";S.good()}
+function submitForm(){
+  var stamp=document.getElementById('form-stamp');
+  document.getElementById('stamp-msg').textContent="Felicitations ! L'Etat vous octroie officiellement le droit de rester en pyjama. Mehdi vous remercie de votre confiance. Il n'avait toujours pas le choix. Bonne matinee, Madame la Directrice du Foyer !";
+  stamp.style.display='flex';S.win();confetti();
+  say("Dossier accepte ! L'Etat vous octroie le droit de rester en pyjama. Mehdi vous remercie. Il n'avait pas le choix.",1.0);
+}
+function afterForm(){document.getElementById('form-stamp').style.display='none';navTo('g_aides',initAides)}
+
+window.addEventListener('load',function(){
+  var non=document.getElementById('ff14non');
+  if(non){
+    var taps=0;
+    function esc(e){if(e)e.preventDefault();S.miss();taps++;if(taps>=3){non.style.opacity='0';document.getElementById('ff14n').textContent="Tu vois... on n'accepte pas les controles. On les SUBIT.";sto(function(){non.style.display='none'},300)}else{var z=document.getElementById('ff14zone');var mx=z.clientWidth-90;non.style.left=Math.max(0,Math.random()*mx)+'px';non.style.top=(Math.random()*10)+'px'}}
+    non.addEventListener('touchstart',esc,{passive:false});non.addEventListener('click',esc);
+  }
+});
+
+var _aides=0,_aidesT=20,_aidesTI,_aidesSI,AIDE_LBL=['APL','CAF','Allocs','Prime','RSA','Aide','€','APL'];
+function initAides(){_aides=0;_aidesT=20;document.getElementById('sc-aides').textContent='0';document.getElementById('tr-aides').style.strokeDashoffset='0';document.getElementById('tr-aides').style.stroke='#27AE60';document.getElementById('tn-aides').textContent='20';var a=document.getElementById('arena-aides');a.querySelectorAll('.fitem').forEach(function(x){x.remove()});say("Les aides tombent du ciel ! Attrape-les toutes. Pendant ce temps Mehdi court apres sa fiche de paie.",1.0);runMehdiRun();sto(function(){startAidesSpawn()},500)}
+function runMehdiRun(){var m=document.getElementById('mehdi-run');if(!m)return;var x=0;sint(function(){x=(x+3)%300;m.style.left=x+'px'},60)}
+function startAidesSpawn(){var idx=0;_aidesSI=sint(function(){if(idx>=10){clearInterval(_aidesSI);return}spawnAide(idx++)},1500);_aidesTI=sint(function(){_aidesT--;tring('tr-aides','tn-aides',_aidesT,20,'#27AE60');if(_aidesT<=0){clearInterval(_aidesTI);clearInterval(_aidesSI);endAides()}},1000)}
+function spawnAide(i){var a=document.getElementById('arena-aides'),el=document.createElement('div');el.className='fitem';el.innerHTML='<div style="background:#fff;color:#27AE60;font-size:11px;font-weight:800;padding:6px 8px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.3)">✉️'+AIDE_LBL[i%AIDE_LBL.length]+'</div>';el.style.left=(6+Math.random()*72)+'%';el.style.top='-40px';var spd=Math.max(1400,2600-i*120);el.style.transition='top '+spd+'ms linear';a.appendChild(el);requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.top='262px'})});function grab(ev){ev.preventDefault();ev.stopPropagation();if(!el.parentNode)return;S.cash();el.style.transition='transform .15s,opacity .15s';el.style.transform='scale(1.8)';el.style.opacity='0';sto(function(){el.remove()},160);_aides++;document.getElementById('sc-aides').textContent=_aides;if(_aides>=10){clearInterval(_aidesTI);clearInterval(_aidesSI);sto(endAides,300)}}el.addEventListener('touchstart',grab,{passive:false});el.addEventListener('click',grab);sto(function(){if(el.parentNode)el.remove()},spd+90)}
+function endAides(){result('💶',"Bien joue ! Toutes les aides recuperees. Pendant ce temps Mehdi courait apres sa fiche de paie pour financer tes allocs. Le systeme fonctionne a merveille — surtout pour toi !",function(){navTo('g_budget',initBudget)})}
+function skipAides(){stopAll();endAides()}
+
+var BUDGET=[{lbl:'Toi & Ely',pct:80,col:'#FF6B9D'},{lbl:'Couscous royal',pct:15,col:'#FF9F45'},{lbl:'Le reste du pays',pct:5,col:'#3498DB'}],_budgetRevealed=0;
+function initBudget(){_budgetRevealed=0;document.getElementById('budget-sub').textContent='Tape le graphique pour reveler';document.getElementById('budget-legend').textContent='';say("Voyons ou vont les impots de Mehdi cette annee. Tape le graphique pour reveler.",1.0);drawBudget();var c=document.getElementById('budgetCanvas');c.ontouchstart=function(e){e.preventDefault();budgetReveal()};c.onclick=function(){budgetReveal()}}
+function drawBudget(){var c=document.getElementById('budgetCanvas'),ctx=c.getContext('2d');if(!ctx)return;ctx.clearRect(0,0,260,260);var cx=130,cy=130,r=100,start=-Math.PI/2;for(var i=0;i<BUDGET.length;i++){var slice=BUDGET[i].pct/100*Math.PI*2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,start+slice);ctx.closePath();if(i<_budgetRevealed){ctx.fillStyle=BUDGET[i].col;ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 16px Arial';ctx.textAlign='center';var mid=start+slice/2;var lx=cx+Math.cos(mid)*r*.6,ly=cy+Math.sin(mid)*r*.6;ctx.fillText(BUDGET[i].pct+'%',lx,ly)}else{ctx.fillStyle='rgba(255,255,255,.08)';ctx.fill();ctx.strokeStyle='rgba(255,255,255,.2)';ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.3)';ctx.font='20px Arial';ctx.textAlign='center';var mid2=start+slice/2;ctx.fillText('?',cx+Math.cos(mid2)*r*.6,cy+Math.sin(mid2)*r*.6+6)}start+=slice}ctx.beginPath();ctx.arc(cx,cy,34,0,Math.PI*2);ctx.fillStyle='#1a0d14';ctx.fill();ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='11px Arial';ctx.textAlign='center';ctx.fillText('IMPOTS',cx,cy-2);ctx.fillText('MEHDI',cx,cy+11)}
+function budgetReveal(){if(_budgetRevealed>=BUDGET.length)return;S.ding();var b=BUDGET[_budgetRevealed];document.getElementById('budget-legend').textContent=b.pct+'% -> '+b.lbl;_budgetRevealed++;drawBudget();if(_budgetRevealed>=BUDGET.length){document.getElementById('budget-sub').textContent='Le verdict est tombe';sto(endBudget,1400)}}
+function endBudget(){result('🥧',"Voila ou vont les impots de Mehdi cette annee : 80% pour toi et Ely, 15% couscous royal, 5% le reste du pays. L'Etat te remercie. Mehdi un peu moins !",function(){navTo('g_reveil',initReveil)})}
+function skipBudget(){stopAll();endBudget()}
+
+var _reveilTaps=0,REVEIL_MSG=['MAMAN. Tu dors ?','MAMAN. MAMAN. Reveille-toi.','MAMAAAN j\'ai fait un reve !','MAMAN j\'ai faim. MAMAN.','MAMAN. Il est l\'heure. Leve-toi.'];
+function initReveil(){_reveilTaps=0;var ely=document.getElementById('reveil-ely');ely.innerHTML='';ely.appendChild(mkEly());ely.style.transform='scale(0.9)';document.getElementById('reveil-txt').textContent=REVEIL_MSG[0];document.getElementById('reveil-sub').textContent='Rendors-toi... si tu peux';say("Il est 6h47. Ely est reveillee. Toi tu veux dormir. Bonne chance.",1.0);var btn=document.getElementById('reveil-snooze');btn.onclick=reveilSnooze;btn.ontouchstart=function(e){e.preventDefault();reveilSnooze()}}
+function reveilSnooze(){_reveilTaps++;S.miss();var ely=document.getElementById('reveil-ely'),txt=document.getElementById('reveil-txt');if(_reveilTaps>=5){txt.textContent='Trop tard. T\'es reveillee.';ely.style.transform='scale(1.4)';sto(endReveil,1000);return}txt.textContent=REVEIL_MSG[_reveilTaps]||REVEIL_MSG[0];ely.style.transform='scale('+(0.9+_reveilTaps*0.18)+')';var b2=['Elle revient...','Encore plus pres...','Elle insiste !','Impossible de dormir...'];document.getElementById('reveil-sub').textContent=b2[_reveilTaps-1]||'';say(txt.textContent,1.35)}
+function endReveil(){result('😴',"Reveil reussi ! Enfin... c'est Ely qui a reussi. Tu croyais pouvoir dormir ? Adorable. Bienvenue dans ta nouvelle vie ou le bouton snooze n'existe plus !",function(){navTo('g_dej',initDej)})}
+function skipReveil(){stopAll();endReveil()}
+
+var DEJ=[
+  {say:'Je veux des cereales !',opts:['Voila tes cereales 🥣','Un pain au lait ?','Un fruit ?'],react:'Non pas CE bol ! Le bol rose !'},
+  {say:'Le bol rose ! Pas le bleu !',opts:['Voila le bol rose','Mais tu as dit cereales...','Le bol licorne alors ?'],react:'Finalement je veux des tartines.'},
+  {say:'Non en fait des tartines !',opts:['Voila des tartines 🍞','Avec du miel ?','Nutella ?'],react:'Beurk pas comme ca. Coupe en triangles !'},
+  {say:'En triangles ! Pas en carres !',opts:['Voila, en triangles','Tu es sure ?','En etoiles ?'],react:'En fait... je veux les cereales du debut.'},
+  {say:'Je veux les cereales. Dans le bol rose.',opts:['... exactement ce que j\'avais servi 😅','D\'accord ma cherie','Comme au debut donc'],react:'MERCI maman ! T\'es la meilleure !'}
+];
+var _dejIdx=0;
+function initDej(){_dejIdx=0;var e=document.getElementById('dej-ely');e.innerHTML='';e.appendChild(mkEly());say("Ely a faim. Devine ce qu'elle veut vraiment pour le petit dejeuner.",1.0);showDej()}
+function showDej(){if(_dejIdx>=DEJ.length){endDej();return}var d=DEJ[_dejIdx];document.getElementById('dej-bubble').textContent=d.say;say(d.say,1.3);var opts=document.getElementById('dej-opts');opts.innerHTML='';d.opts.forEach(function(o){var b=document.createElement('button');b.className='dlg-opt';b.textContent=o;b.onclick=function(){dejPick(d)};b.ontouchstart=function(e){e.preventDefault();dejPick(d)};opts.appendChild(b)})}
+function dejPick(d){S.tap();document.getElementById('dej-bubble').textContent=d.react;say(d.react,1.3);document.getElementById('dej-opts').innerHTML='';_dejIdx++;sto(showDej,1800)}
+function endDej(){result('🥣',"Felicitations, apres 5 changements d'avis, Ely voulait exactement le bol du debut. Tu commences a comprendre la logique. Il n'y en a pas !",function(){navTo('g_tenue',initTenue)})}
+function skipDej(){stopAll();endDej()}
+
+var TENUES=[{e:'👗',n:'Robe de princesse (en hiver)',ok:true},{e:'🧥',n:'Manteau chaud',ok:false},{e:'👑',n:'Couronne obligatoire',ok:true},{e:'🥾',n:'Bottes de pluie (grand soleil)',ok:true},{e:'🧤',n:'Gants assortis',ok:false},{e:'👚',n:'Pull raisonnable',ok:false},{e:'🩰',n:'Tutu de danse',ok:true},{e:'🦄',n:'Serre-tete licorne',ok:true},{e:'🧦',n:'Chaussettes depareillees',ok:true},{e:'👟',n:'Baskets normales',ok:false}];
+var _tenueIdx=0,_tenueScore=0;
+function initTenue(){_tenueIdx=0;_tenueScore=0;say("Habille Ely. Attention : elle a la logique d'une enfant de 4 ans. La coherence n'existe pas.",1.0);showTenue()}
+function showTenue(){if(_tenueIdx>=TENUES.length){endTenue();return}var t=TENUES[_tenueIdx];document.getElementById('tenue-emoji').textContent=t.e;document.getElementById('tenue-name').textContent=t.n;document.getElementById('tenue-sub').textContent='Tenue '+(_tenueIdx+1)+' / 10';document.getElementById('tenue-score').textContent='Score : '+_tenueScore+' / '+_tenueIdx}
+function tenueChoice(validate){var t=TENUES[_tenueIdx];if(validate===t.ok){S.good();_tenueScore++}else S.wrong();var card=document.getElementById('tenue-card');card.style.transition='transform .25s,opacity .25s';card.style.transform='translateX('+(validate?'100px':'-100px')+') rotate('+(validate?'12deg':'-12deg')+')';card.style.opacity='0';sto(function(){_tenueIdx++;card.style.transition='none';card.style.transform='';card.style.opacity='1';showTenue()},280)}
+function endTenue(){result('👑',"Parfait ! Robe de princesse en plein hiver, manteau refuse, bottes de pluie sous le soleil... Ely est prete. La coherence, c'est pour les adultes ennuyeux !",function(){navTo('g_sortir',initSortir)})}
+function skipTenue(){stopAll();endTenue()}
+
+var SORTIR_BASE=[{t:'Mettre les chaussures',e:'👟'},{t:'Prendre le doudou',e:'🧸'},{t:'Fermer le manteau',e:'🧥'},{t:'Prendre le sac',e:'🎒'}];
+var SORTIR_OBST=[{t:'Pipi de derniere minute',e:'🚽'},{t:'Chaussure perdue (encore)',e:'👟'},{t:'Doudou oublie en haut',e:'🧸'},{t:'Changement d\'avis manteau',e:'🧥'},{t:'Un dernier calin',e:'🤗'}];
+var _sortirDone=0,_sortirTotal=0,_sortirMin=0,_sortirTimer;
+function initSortir(){_sortirDone=0;_sortirMin=0;var list=SORTIR_BASE.slice();_sortirTotal=list.length;var el=document.getElementById('sortir-list');el.innerHTML='';document.getElementById('sortir-msg').textContent='';document.getElementById('sortir-heure').textContent='8h45';say("Il faut sortir de la maison. Coche chaque etape. Mais Ely va tout compliquer.",1.0);list.forEach(function(item){addSortirItem(item,false)});
+  _sortirTimer=sint(function(){_sortirMin+=3;var h=8,m=45+_sortirMin;while(m>=60){m-=60;h++}document.getElementById('sortir-heure').textContent=h+'h'+(m<10?'0':'')+m},1000)}
+function addSortirItem(item,isObstacle){var el=document.getElementById('sortir-list');var d=document.createElement('div');d.className='check-item';d.innerHTML='<div class="check-box"></div><span>'+item.e+' '+item.t+'</span>';var done=false;function check(e){if(e)e.preventDefault();if(done)return;done=true;S.good();d.classList.add('done');d.querySelector('.check-box').textContent='✓';_sortirDone++;
+  if(!isObstacle&&_sortirDone<8&&Math.random()<0.6){var ob=SORTIR_OBST[Math.floor(Math.random()*SORTIR_OBST.length)];sto(function(){addSortirItem(ob,true);document.getElementById('sortir-msg').textContent='Oh non... '+ob.t+' !';_sortirTotal++},400)}
+  checkSortirDone()}
+  d.addEventListener('touchstart',check,{passive:false});d.addEventListener('click',check);el.appendChild(d)}
+function checkSortirDone(){var items=document.querySelectorAll('#sortir-list .check-item');var allDone=items.length>0;items.forEach(function(it){if(!it.classList.contains('done'))allDone=false});if(allDone&&_sortirDone>=6){clearInterval(_sortirTimer);sto(endSortir,500)}}
+function endSortir(){clearInterval(_sortirTimer);result('🚪',"Sortie en un temps record ! Bon, Ely a fait pipi plusieurs fois, perdu une chaussure et change d'avis sur le doudou... mais vous etes dehors. Respire, le plus dur est fait. Enfin, pour l'instant !",function(){navTo('g_pourquoi',initPourquoi)})}
+function skipSortir(){stopAll();endSortir()}
+
+var POURQUOI=['Pourquoi le ciel est bleu ?','Mais pourquoi ?','Pourquoi les oiseaux volent ?','Pourquoi l\'eau est mouillee ?','Pourquoi je dois manger ?','Mais pourquoi ?','Pourquoi les grands travaillent ?','Pourquoi papa il est parti travailler ?','Pourquoi le chat il dort ?','Mais pourquoiii ?'];
+var _pourquoiCount=0,_pourquoiFake=false;
+function initPourquoi(){_pourquoiCount=0;_pourquoiFake=false;var e=document.getElementById('pourquoi-ely');e.innerHTML='';e.appendChild(mkEly());document.getElementById('pourquoi-count').textContent='0';say("Ely est en mode pourquoi. Reponds a chaque question. Ca ne s'arretera jamais.",1.0);showPourquoi()}
+function showPourquoi(){var q=POURQUOI[_pourquoiCount%POURQUOI.length];document.getElementById('pourquoi-bubble').textContent=q;say(q,1.35);var opts=document.getElementById('pourquoi-opts');opts.innerHTML='';['Parce que c\'est comme ca','Bonne question ma cherie','Euh... demande a papa'].forEach(function(o){var b=document.createElement('button');b.className='dlg-opt';b.textContent=o;b.onclick=function(){pourquoiAns()};b.ontouchstart=function(e){e.preventDefault();pourquoiAns()};opts.appendChild(b)})}
+function pourquoiAns(){S.tap();_pourquoiCount++;document.getElementById('pourquoi-count').textContent=_pourquoiCount;
+  if(_pourquoiCount===8&&!_pourquoiFake){_pourquoiFake=true;document.getElementById('pourquoi-bubble').textContent='D\'accord maman ! J\'ai compris !';document.getElementById('pourquoi-sub').textContent='Enfin fini... ?';say("D'accord maman, j'ai compris !",1.35);document.getElementById('pourquoi-opts').innerHTML='';sto(function(){document.getElementById('pourquoi-sub').textContent='Reponds a Ely... bon courage';showPourquoi()},2000);return}
+  if(_pourquoiCount>=11){endPourquoi();return}
+  sto(showPourquoi,900)}
+function endPourquoi(){result('🤯',"Tu as repondu a plus de 40 pourquoi d'affilee sans craquer ! Spoiler : il y en aura encore demain. Et apres-demain. Et pour les 14 prochaines annees. Bon courage mon amour !",function(){navTo('g_legume',initLegume)})}
+function skipPourquoi(){stopAll();endPourquoi()}
+
+var _legT=15,_legI,_legEl=null,_legCx=150,_legCy=120,_legTx=150,_legTy=120,_legDino=false;
+function initLegume(){_legT=15;_legCx=150;_legCy=120;_legTx=150;_legTy=120;_legDino=false;document.getElementById('legume-sub').textContent='Attrape le petit pois avec la fourchette';document.getElementById('dino-btn').style.display='none';var a=document.getElementById('arena-legume');a.querySelectorAll('.pea').forEach(function(x){x.remove()});var mm=document.getElementById('ely-mouth');if(mm)mm.textContent='😋';say("Fais manger ce petit pois a Ely. Attrape-le avec la fourchette. Il va resister.",1.0);
+  var pea=document.createElement('div');pea.className='pea fitem';pea.style.cssText='position:absolute;left:150px;top:120px;font-size:32px;z-index:5;transition:none';pea.textContent='🟢';_legEl=pea;a.appendChild(pea);
+  function flee(cx,cy){if(_legDino)return;var r=a.getBoundingClientRect();var tx=cx-r.left,ty=cy-r.top;var dx=_legTx-tx,dy=_legTy-ty;var dist=Math.sqrt(dx*dx+dy*dy);if(dist<120){var ang=Math.atan2(dy,dx),spd=90+(120-dist)*1.3;_legTx=Math.max(10,Math.min(266,_legTx+Math.cos(ang)*spd));_legTy=Math.max(10,Math.min(210,_legTy+Math.sin(ang)*spd))}}
+  a.ontouchmove=function(e){e.preventDefault();flee(e.touches[0].clientX,e.touches[0].clientY)};
+  a.ontouchstart=function(e){flee(e.touches[0].clientX,e.touches[0].clientY)};
+  a.onmousemove=function(e){flee(e.clientX,e.clientY)};
+  function mv(){_legCx+=(_legTx-_legCx)*.14;_legCy+=(_legTy-_legCy)*.14;if(_legEl){_legEl.style.left=Math.round(_legCx)+'px';_legEl.style.top=Math.round(_legCy)+'px'}_raf=requestAnimationFrame(mv)}_raf=requestAnimationFrame(mv);
+  _legI=sint(function(){_legT--;if(_legT===9){document.getElementById('dino-btn').style.display='inline-block';document.getElementById('legume-sub').textContent='Il resiste... essaie le dinosaure !';say("Il resiste ! Essaie de le deguiser en dinosaure.",1.0)}if(_legT<=0){clearInterval(_legI);endLegume()}},1000);
+  var db=document.getElementById('dino-btn');db.onclick=dinoTransform;db.ontouchstart=function(e){e.preventDefault();dinoTransform()}}
+function dinoTransform(){if(_legDino)return;_legDino=true;S.good();if(_legEl){_legEl.textContent='🦕';_legEl.style.transition='all .3s';_legEl.style.fontSize='40px'}document.getElementById('dino-btn').style.display='none';document.getElementById('legume-sub').textContent='Ely adore les dinosaures !';say("Parfait ! Maintenant amene le dinosaure a la bouche d'Ely !",1.0);
+  sto(function(){_legTx=150;_legTy=210;var check=sint(function(){if(Math.hypot(_legCx-150,_legCy-210)<30){clearInterval(check);if(_legI)clearInterval(_legI);if(_legEl){_legEl.style.transition='transform .3s,opacity .3s';_legEl.style.transform='scale(0)';_legEl.style.opacity='0'}var m=document.getElementById('ely-mouth');if(m)m.textContent='😋';S.ding();sto(endLegume,600)}},100);_IS.push(check)},400)}
+function endLegume(){if(_raf){cancelAnimationFrame(_raf);_raf=null}result('🦕',"Victoire ! Le petit pois a fini dans la bouche d'Ely... deguise en dinosaure ! Note bien la technique : tout passe si c'est un dinosaure. Les legumes, les medicaments, la vie entiere !",function(){navTo('g_sieste',initSieste)})}
+function skipLegume(){stopAll();if(_raf){cancelAnimationFrame(_raf);_raf=null}endLegume()}
+
+var SIESTE_EXC=['J\'ai soif 💧','Raconte une histoire 📖','J\'ai peur du noir 👻','Le doudou est tombe 🧸','J\'ai encore soif 💧','Un dernier calin 🤗','J\'ai chaud 🥵','J\'entends un bruit 👂'];
+var _siesteT=15,_siesteI,_siesteSI,_siesteGone=0;
+function initSieste(){_siesteT=15;_siesteGone=0;document.getElementById('sieste-num').textContent='15';document.getElementById('sieste-face').textContent='😣';document.getElementById('sieste-sub').textContent='Tape les excuses pour qu\'elle dorme';var a=document.getElementById('arena-sieste');a.innerHTML='';say("Il est l'heure de la sieste. Mais Ely a mille excuses. Gere-les toutes pour qu'elle s'endorme.",1.0);
+  _siesteI=sint(function(){_siesteT--;document.getElementById('sieste-num').textContent=Math.max(0,_siesteT);if(_siesteT<=0){clearInterval(_siesteI);clearInterval(_siesteSI);endSieste()}},1000);
+  _siesteSI=sint(function(){spawnExcuse()},1700);sto(spawnExcuse,600)}
+function spawnExcuse(){var a=document.getElementById('arena-sieste');if(!a||document.querySelectorAll('#arena-sieste .exc').length>=3)return;var exc=SIESTE_EXC[Math.floor(Math.random()*SIESTE_EXC.length)];var el=document.createElement('div');el.className='exc';el.style.cssText='position:absolute;background:#fff;color:#222;padding:8px 12px;border-radius:12px;font-size:12px;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,.3);cursor:pointer;z-index:5';el.textContent=exc;el.style.left=Math.max(4,Math.random()*180)+'px';el.style.top=Math.max(4,Math.random()*190)+'px';a.appendChild(el);say(exc,1.35);
+  function handle(e){if(e)e.preventDefault();e.stopPropagation();S.tap();el.style.transition='transform .15s,opacity .15s';el.style.transform='scale(1.4)';el.style.opacity='0';sto(function(){el.remove()},150);_siesteGone++;
+    _siesteT=Math.min(15,_siesteT+2);document.getElementById('sieste-num').textContent=_siesteT;document.getElementById('sieste-face').textContent=_siesteGone>6?'😴':'😣';}
+  el.addEventListener('touchstart',handle,{passive:false});el.addEventListener('click',handle);
+  sto(function(){if(el.parentNode){el.remove()}},4000)}
+function endSieste(){document.getElementById('sieste-face').textContent='😴';result('😴',"Elle a fini par dormir ! Apres 8 verres d'eau, 3 histoires, 2 calins et un dernier pipi... 20 minutes de sieste. Profite, t'as gagne 20 minutes de paix. Utilise-les bien !",function(){navTo('g_range',initRange)})}
+function skipSieste(){stopAll();endSieste()}
+
+var _range=0,_rangeT=30,_rangeI,TOYS=['🧸','🚗','🪀','🧩','🎨','🦖','⚽','🎪','🪁','🧱','🎲','🎯'];
+function initRange(){_range=0;_rangeT=30;document.getElementById('sc-range').textContent='0';document.getElementById('tr-range').style.strokeDashoffset='0';document.getElementById('tr-range').style.stroke='#9B59B6';document.getElementById('tn-range').textContent='30';var a=document.getElementById('arena-range');a.querySelectorAll('.toy').forEach(function(x){x.remove()});say("La chambre est un champ de bataille. Range les 12 jouets en 30 secondes. Tape dessus !",1.0);
+  for(var i=0;i<12;i++){(function(idx){var el=document.createElement('div');el.className='toy';el.style.cssText='position:absolute;font-size:28px;cursor:pointer;z-index:5';el.textContent=TOYS[idx];el.style.left=(6+Math.random()*80)+'%';el.style.top=(6+Math.random()*70)+'%';a.appendChild(el);function grab(e){if(e){e.preventDefault();e.stopPropagation()}if(!el.parentNode)return;S.good();el.style.transition='transform .2s,opacity .2s';el.style.transform='scale(0.2) translateY(60px)';el.style.opacity='0';sto(function(){el.remove()},200);_range++;document.getElementById('sc-range').textContent=_range;if(_range>=12){clearInterval(_rangeI);sto(rangeCarnage,400)}}el.addEventListener('touchstart',grab,{passive:false});el.addEventListener('click',grab)})(i)}
+  _rangeI=sint(function(){_rangeT--;tring('tr-range','tn-range',_rangeT,30,'#9B59B6');if(_rangeT<=0){clearInterval(_rangeI);endRange()}},1000)}
+function rangeCarnage(){var a=document.getElementById('arena-range');say("Range en 30 secondes... et Ely arrive !",1.0);
+  var ely=document.createElement('div');ely.style.cssText='position:absolute;left:50%;top:40%;transform:translateX(-50%);z-index:8';ely.appendChild(mkEly());a.appendChild(ely);S.cry();
+  sto(function(){for(var i=0;i<6;i++){(function(idx){sto(function(){var t=document.createElement('div');t.style.cssText='position:absolute;font-size:26px;z-index:5';t.textContent=TOYS[idx];t.style.left=(10+Math.random()*75)+'%';t.style.top='40%';t.style.transition='top .5s,left .5s';a.appendChild(t);requestAnimationFrame(function(){t.style.top=(50+Math.random()*35)+'%';t.style.left=(6+Math.random()*80)+'%'})},idx*120)})(i)}sto(endRange,1400)},600)}
+function endRange(){result('📦',"Range en 30 secondes chrono ! Et detruit en 3 secondes par Ely ! C'est ca le cycle eternel de la maison. Tu ranges, elle vide. Un ballet magnifique et sans fin !",function(){navTo('g_dessin',initDessin)})}
+function skipRange(){stopAll();endRange()}
+
+var _dessinProg=0,_dessinI,_dessinSI,DESSIN_REACT=['Trop chou...','Encore une fois ?','La meme chanson...','Je connais par coeur','Au secours...','Bientot fini ?'];
+function initDessin(){_dessinProg=0;document.getElementById('dessin-prog').style.width='0%';document.getElementById('dessin-react').textContent=DESSIN_REACT[0];document.getElementById('dessin-sub').textContent='Tape les notes en rythme';var a=document.getElementById('arena-dessin');a.querySelectorAll('.note').forEach(function(x){x.remove()});say("Ely veut revoir le meme episode. Tape les notes de musique en rythme pour survivre.",1.0);
+  _dessinSI=sint(function(){spawnNote()},900);sto(spawnNote,400);
+  _dessinI=sint(function(){_dessinProg+=2;updateDessin();if(_dessinProg>=100){clearInterval(_dessinI);clearInterval(_dessinSI);endDessin()}},600)}
+function spawnNote(){var a=document.getElementById('arena-dessin');if(!a)return;var el=document.createElement('div');el.className='note fitem';el.style.cssText='position:absolute;font-size:30px;cursor:pointer;z-index:5';el.textContent=['🎵','🎶','🎼'][Math.floor(Math.random()*3)];el.style.left=(10+Math.random()*75)+'%';el.style.top='-30px';el.style.transition='top 2200ms linear';a.appendChild(el);requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.top='215px'})});function tap(e){if(e){e.preventDefault();e.stopPropagation()}if(!el.parentNode)return;S.tap();_dessinProg=Math.min(100,_dessinProg+5);updateDessin();el.style.transition='transform .15s,opacity .15s';el.style.transform='scale(1.6)';el.style.opacity='0';sto(function(){el.remove()},150);if(_dessinProg>=100){clearInterval(_dessinI);clearInterval(_dessinSI);sto(endDessin,300)}}el.addEventListener('touchstart',tap,{passive:false});el.addEventListener('click',tap);sto(function(){if(el.parentNode)el.remove()},2300)}
+function updateDessin(){document.getElementById('dessin-prog').style.width=_dessinProg+'%';var idx=Math.min(DESSIN_REACT.length-1,Math.floor(_dessinProg/18));document.getElementById('dessin-react').textContent=DESSIN_REACT[idx]}
+function endDessin(){result('📺',"Episode survecu ! Le meme que hier. Et qu'avant-hier. Tu connais les paroles par coeur maintenant, avoue ! Encore 200 visionnages et tu pourras le reciter a l'envers !",function(){navTo('g_coucher',initCoucher)})}
+function skipDessin(){stopAll();endDessin()}
+
+var COUCHER_STEPS=[{txt:'Un dernier calin ?',btn:'🤗 Faire un calin',react:'Encore un !'},{txt:'J\'ai peur du noir...',btn:'💡 Allumer la veilleuse',react:'Mieux...'},{txt:'Une derniere histoire ?',btn:'📖 Lire l\'histoire',react:'Encore une page...'},{txt:'Reste avec moi ?',btn:'💕 Rester un peu',react:'...'}];
+var _coucherStep=0;
+function initCoucher(){_coucherStep=0;document.getElementById('coucher-sub').textContent='La derniere epreuve du jour';renderCoucher();say("Derniere epreuve de la journee : le coucher. Le boss final de toute maman.",1.0)}
+function renderCoucher(){var stage=document.getElementById('coucher-stage');if(_coucherStep>=COUCHER_STEPS.length){coucherSleep();return}var st=COUCHER_STEPS[_coucherStep];stage.innerHTML='';
+  var stars=document.createElement('div');stars.style.cssText='position:absolute;inset:0;pointer-events:none';for(var i=0;i<12;i++){var s=document.createElement('div');s.style.cssText='position:absolute;color:rgba(255,255,255,'+(0.2+Math.random()*0.4)+');font-size:'+(8+Math.random()*8)+'px';s.style.left=Math.random()*90+'%';s.style.top=Math.random()*50+'%';s.textContent='✦';stars.appendChild(s)}stage.appendChild(stars);
+  var bed=document.createElement('div');bed.style.cssText='position:absolute;bottom:20px;left:50%;transform:translateX(-50%);text-align:center';var ely=mkEly();ely.setAttribute('width','60');ely.setAttribute('height','76');bed.appendChild(ely);var bedBase=document.createElement('div');bedBase.style.cssText='width:140px;height:20px;background:#5a4a6a;border-radius:8px;margin-top:-6px';bed.appendChild(bedBase);stage.appendChild(bed);
+  var bub=document.createElement('div');bub.style.cssText='position:absolute;top:16px;left:16px;background:#fff;color:#222;padding:10px 14px;border-radius:14px;font-size:13px;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,.3);max-width:200px';bub.textContent=st.txt;stage.appendChild(bub);say(st.txt,1.3);
+  var btn=document.createElement('button');btn.style.cssText='position:absolute;bottom:20px;left:50%;transform:translateX(-50%);padding:11px 22px;border-radius:50px;background:linear-gradient(135deg,var(--pk),var(--fr));color:#fff;border:none;font-size:13px;font-weight:700;cursor:pointer;z-index:10;margin-bottom:60px';btn.textContent=st.btn;function act(e){if(e)e.preventDefault();S.good();bub.textContent=st.react;_coucherStep++;sto(renderCoucher,1200)}btn.addEventListener('touchstart',act,{passive:false});btn.addEventListener('click',act);stage.appendChild(btn)}
+function coucherSleep(){var stage=document.getElementById('coucher-stage');stage.innerHTML='';document.getElementById('coucher-sub').textContent='Elle dort enfin...';
+  var stars=document.createElement('div');stars.style.cssText='position:absolute;inset:0';for(var i=0;i<20;i++){var s=document.createElement('div');s.style.cssText='position:absolute;color:rgba(255,255,255,'+(0.3+Math.random()*0.5)+');font-size:'+(8+Math.random()*10)+'px;animation:hb '+(1+Math.random()*2)+'s ease-in-out infinite';s.style.left=Math.random()*92+'%';s.style.top=Math.random()*70+'%';s.textContent='✦';stars.appendChild(s)}stage.appendChild(stars);
+  var bed=document.createElement('div');bed.style.cssText='position:absolute;bottom:40px;left:50%;transform:translateX(-50%);text-align:center';var ely=mkEly();ely.setAttribute('width','64');ely.setAttribute('height','80');bed.appendChild(ely);var bb=document.createElement('div');bb.style.cssText='width:150px;height:22px;background:#5a4a6a;border-radius:8px;margin-top:-6px';bed.appendChild(bb);stage.appendChild(bed);
+  var zzz=document.createElement('div');zzz.style.cssText='position:absolute;top:40px;right:60px;font-size:24px;color:rgba(255,255,255,.6);animation:hb 2s ease-in-out infinite';zzz.textContent='💤';stage.appendChild(zzz);
+  say("Elle dort. Enfin. La maison est silencieuse. Tu la regardes dormir et malgre tout le chaos... t'as fait le plus beau choix du monde.",1.0);
+  sto(function(){result('🌙',"Elle dort enfin. La maison est silencieuse. Tu la regardes et tu te dis que malgre le chaos... c'etait le plus beau choix du monde. Bonne nuit petite Ely !",function(){navTo('g_projet',initProjet)})},3500)}
+function skipCoucher(){stopAll();result('🌙',"Elle dort enfin. Malgre le chaos... c'etait le plus beau choix du monde. Bonne nuit petite Ely !",function(){navTo('g_projet',initProjet)})}
+
+var _projet=0,_projetSI;
+function initProjet(){_projet=0;document.getElementById('projet-bar').style.width='0%';document.getElementById('projet-pct').textContent='0%';document.getElementById('projet-sub').textContent='Tape Travailler pour avancer';var a=document.getElementById('arena-projet');a.innerHTML='';say("22h. Enfin ton moment ! Avance sur tes projets perso. Tape sur travailler. Bonne chance.",1.0);
+  var btn=document.getElementById('projet-work');btn.onclick=projetWork;btn.ontouchstart=function(e){e.preventDefault();projetWork()};
+  _projetSI=sint(function(){spawnInterrupt()},2000);sto(spawnInterrupt,1500);
+  sto(function(){if(document.getElementById('g_projet').classList.contains('on')){clearInterval(_projetSI);endProjet()}},18000)}
+function projetWork(){if(_projet>=3){document.getElementById('projet-sub').textContent='Impossible d\'avancer plus... c\'est la vie de maman !';return}_projet=Math.min(3,_projet+0.5);S.tap();updateProjet()}
+function updateProjet(){document.getElementById('projet-bar').style.width=(_projet*20)+'%';document.getElementById('projet-pct').textContent=_projet.toFixed(1)+'%'}
+function spawnInterrupt(){var a=document.getElementById('arena-projet');if(!a)return;var msgs=['MAMAN ! 🔔','J\'ai soif 💧','J\'ai fait un cauchemar 👻','Je peux avoir de l\'eau ? 💧','MAMAAAN 🔔'];var m=msgs[Math.floor(Math.random()*msgs.length)];var el=document.createElement('div');el.style.cssText='position:absolute;background:#E74C3C;color:#fff;padding:8px 12px;border-radius:12px;font-size:12px;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.3);cursor:pointer;z-index:5';el.textContent=m;el.style.left=Math.max(4,Math.random()*180)+'px';el.style.top=Math.max(4,Math.random()*130)+'px';a.appendChild(el);S.cry();
+  _projet=Math.max(0,_projet-0.3);updateProjet();
+  function handle(e){if(e){e.preventDefault();e.stopPropagation()}S.tap();el.style.transition='opacity .15s';el.style.opacity='0';sto(function(){el.remove()},150)}el.addEventListener('touchstart',handle,{passive:false});el.addEventListener('click',handle);sto(function(){if(el.parentNode)el.remove()},3000)}
+function endProjet(){clearInterval(_projetSI);result('💻',"Tes projets perso ont avance de... 3% aujourd'hui ! T'inquiete, a ce rythme tu finis dans 4 ans. Pile quand Ely rentrera a l'ecole. Le timing parfait !",function(){navTo('quiz',function(){initQuiz(0)})})}
+function skipProjet(){stopAll();endProjet()}
+
+var QD=[
+  {pct:'88%',pl:'Quiz 1 / 4',num:'Question 1 / 4',q:'Tu regrettes d\'avoir arrete de travailler ?',m:'giant',oui:'Oui',non:'NON JAMAIS',msg:"Bien sur que non ! Fini les reunions, les reveils forces et les patrons chiants. Maintenant ton patron a 4 ans, elle est adorable et elle paie en calins. Bien meilleur deal !",hint:'Un des boutons est un peu... plus convaincant'},
+  {pct:'91%',pl:'Quiz 2 / 4',num:'Question 2 / 4',q:'C\'est Ely la vraie patronne maintenant ?',m:'double',oui:'OUI',oui2:'OUI evidemment',msg:"Evidemment ! Elle dirige la maison d'une main de fer et d'un sourire. Tu n'es que la Directrice Generale — elle, c'est la PDG. Respecte la hierarchie !",hint:'Les deux boutons disent la meme chose...'},
+  {pct:'94%',pl:'Quiz 3 / 4',num:'Question 3 / 4',q:'Tu vas quand meme trouver du temps pour tes projets perso ?',m:'shrink',oui:'OUI carrement',alt:'Peut-etre un jour...',msg:"Ahaha... 3% par jour, tu te souviens ? T'inquiete, tes projets t'attendront. Genre, longtemps. Mais on y croit quand meme mon amour !",hint:'Vise le OUI si tu peux l\'attraper...'},
+  {pct:'97%',pl:'Quiz 4 / 4',num:'Question 4 / 4',q:'Tu referais ce choix pour Ely ?',m:'sincere',oui:'OUI, mille fois',msg:"Voila la seule vraie question de tout ce jeu. Tu as quitte le boulot pour etre la, chaque jour, pour elle. C'est le plus beau choix du monde et on est tellement fiers de toi. Ely et moi. Surtout moi. Je t'aime.",hint:''}
+];
+var _qIdx=0,_shrinkSize=100;
+function initQuiz(idx){_qIdx=idx;_shrinkSize=100;var q=QD[idx];document.getElementById('qpf').style.width=q.pct;document.getElementById('qpl').textContent=q.pl;document.getElementById('qnum').textContent=q.num;document.getElementById('qq').textContent=q.q;document.getElementById('qhint').textContent=q.hint||'';var area=document.getElementById('qarea');area.innerHTML='';area.style.position='relative';area.style.minHeight='130px';say(q.q,1.0);
+  if(q.m==='double'){area.style.display='flex';area.style.flexDirection='column';area.style.gap='12px';[q.oui,q.oui2].forEach(function(l){area.appendChild(mkQBtn(l,function(){quizDone(q)}))})}
+  else if(q.m==='giant'){area.style.display='flex';area.style.flexDirection='column';area.style.gap='14px';area.style.alignItems='center';var bN=mkQBtn(q.non,function(){quizDone(q)});bN.style.padding='20px 44px';bN.style.fontSize='19px';bN.style.animation='glowG 1.5s ease-in-out infinite';area.appendChild(bN);var bO=document.createElement('button');bO.className='qbtn';bO.textContent=q.oui;bO.style.cssText='padding:6px 14px;font-size:11px;border-radius:50px;border:none;background:rgba(255,255,255,.08);color:rgba(255,255,255,.3);cursor:pointer';bO.onclick=function(){document.getElementById('qhint').textContent="T'es sure ? Regarde le gros bouton, il est bien plus tentant"};bO.ontouchstart=function(e){e.preventDefault();bO.onclick()};area.appendChild(bO)}
+  else if(q.m==='shrink'){area.style.display='block';var alt=document.createElement('button');alt.textContent=q.alt;alt.style.cssText='padding:12px 30px;border-radius:50px;border:none;background:linear-gradient(135deg,#7f8c8d,#5a6a6b);color:#fff;font-size:14px;font-weight:700;cursor:pointer;display:block;margin:60px auto 0';alt.onclick=function(){quizDone(q)};alt.ontouchstart=function(e){e.preventDefault();quizDone(q)};
+    var bO=document.createElement('button');bO.textContent=q.oui;bO.style.cssText='padding:12px 24px;border-radius:50px;border:none;background:linear-gradient(135deg,#27AE60,#1E8449);color:#fff;font-weight:700;cursor:pointer;position:absolute;top:0;left:50%;transform:translateX(-50%);transition:all .2s;transform-origin:center';
+    function shrink(e){if(e)e.preventDefault();_shrinkSize-=22;S.miss();if(_shrinkSize<=25){bO.style.opacity='0';bO.style.pointerEvents='none';document.getElementById('qhint').textContent="Voila... il a disparu. Reste plus que la verite";sto(function(){bO.style.display='none'},200);return}bO.style.transform='translateX(-50%) scale('+(_shrinkSize/100)+')';var rx=Math.random()*80-40;bO.style.left=(50+rx)+'%';bO.style.top=(Math.random()*30)+'px'}
+    bO.addEventListener('touchstart',shrink,{passive:false});bO.addEventListener('click',shrink);
+    area.appendChild(bO);area.appendChild(alt)}
+  else if(q.m==='sincere'){area.style.display='flex';area.style.justifyContent='center';var b=mkQBtn(q.oui,function(){quizDone(q)});b.style.padding='16px 40px';b.style.fontSize='16px';b.style.animation='glowG 2s ease-in-out infinite';area.appendChild(b)}
+}
+function mkQBtn(l,fn){var b=document.createElement('button');b.textContent=l;b.style.cssText='padding:12px 34px;border-radius:50px;font-size:15px;font-weight:700;cursor:pointer;border:none;min-width:150px;background:linear-gradient(135deg,#27AE60,#1E8449);color:#fff;box-shadow:0 5px 18px rgba(39,174,96,.35)';b.addEventListener('touchstart',function(e){e.preventDefault();fn()},{passive:false});b.addEventListener('click',fn);return b}
+function quizDone(q){var nxt=_qIdx<QD.length-1?function(){initQuiz(_qIdx+1)}:function(){navTo('contrat',initContract)};result(_qIdx===QD.length-1?'❤️':'🎉',q.msg,nxt)}
+
+var _ctSigned=false,_ctTimer=10,_ctTI;
+function initContract(){_ctSigned=false;_ctTimer=10;document.getElementById('ct-next').classList.remove('show');document.getElementById('ct-stamp').style.display='none';document.getElementById('ct-timer').textContent='Signature automatique dans 10s...';document.getElementById('ct-scroll').scrollTop=0;
+  var sc=document.getElementById('signCanvas'),sctx=sc.getContext('2d');sctx.clearRect(0,0,240,70);sctx.strokeStyle='#5a2000';sctx.lineWidth=2.5;sctx.lineCap='round';
+  var drawing=false,lx=0,ly=0;
+  function sd(x,y){drawing=true;lx=x;ly=y}
+  function dr(x,y){if(!drawing||_ctSigned)return;sctx.beginPath();sctx.moveTo(lx,ly);sctx.lineTo(x,y);sctx.stroke();lx=x;ly=y}
+  function stp(){drawing=false}
+  sc.ontouchstart=function(e){e.preventDefault();var r=sc.getBoundingClientRect();sd(e.touches[0].clientX-r.left,e.touches[0].clientY-r.top)};
+  sc.ontouchmove=function(e){e.preventDefault();var r=sc.getBoundingClientRect();dr(e.touches[0].clientX-r.left,e.touches[0].clientY-r.top)};
+  sc.ontouchend=stp;
+  sc.onmousedown=function(e){var r=sc.getBoundingClientRect();sd(e.clientX-r.left,e.clientY-r.top)};
+  sc.onmousemove=function(e){if(e.buttons&1){var r=sc.getBoundingClientRect();dr(e.clientX-r.left,e.clientY-r.top)}};
+  sc.onmouseup=stp;
+  _ctTI=sint(function(){_ctTimer--;document.getElementById('ct-timer').textContent='Signature automatique dans '+_ctTimer+'s...';if(_ctTimer<=0){clearInterval(_ctTI);autoSign()}},1000);
+  say("Voici ton contrat d'embauche officiel chez Maman Corp. Lis bien chaque article... tu n'as de toute facon pas le choix.",1.0)}
+function autoSign(){if(_ctSigned)return;_ctSigned=true;clearInterval(_ctTI);var sc=document.getElementById('signCanvas'),ctx=sc.getContext('2d');ctx.clearRect(0,0,240,70);ctx.strokeStyle='#5a2000';ctx.lineWidth=2.5;ctx.lineCap='round';var pts=[[20,45],[30,30],[40,48],[55,25],[65,50],[80,35],[95,50],[110,40],[120,50],[135,42],[150,55],[165,38],[185,55]];var i=0;var anim=sint(function(){if(i>=pts.length-1){clearInterval(anim);signComplete();return}ctx.beginPath();ctx.moveTo(pts[i][0],pts[i][1]);ctx.lineTo(pts[i+1][0],pts[i+1][1]);ctx.stroke();i++},55)}
+function signComplete(){document.getElementById('ct-timer').textContent='Signe !';document.getElementById('ct-stamp').style.display='block';S.ding();S.ding();sto(function(){document.getElementById('ct-next').classList.add('show')},600)}
+function contractNext(){navTo('dash',initDash)}
+
+var KPIS=[{icon:'☕',val:'4',lbl:'Cafes rechauffes jamais bus'},{icon:'🌪️',val:'12',lbl:'Crises gerees'},{icon:'❓',val:'47',lbl:'Pourquoi repondus'},{icon:'🤗',val:'∞',lbl:'Calins recus'},{icon:'💻',val:'3%',lbl:'Projets perso avances'},{icon:'❤️',val:'100%',lbl:'Niveau d\'amour'}];
+var COACH="Bilan de la journee : 0 reunion, 0 patron chiant, 100% avec Ely. Pendant ce temps, Mehdi subissait au bureau pour financer tout ca. Performance exceptionnelle sur le KPI calins. Alerte critique sur le module sommeil et le module projets perso. Recommandation : continue exactement comme ca, tu geres.";
+var DASH_FINAL="Felicitations ma belle, tu as survecu a ta premiere journee chez Maman Corp. Tu as quitte le travail, les reunions et les patrons chiants pour le job le plus dur ET le plus beau du monde. Pendant que moi je vais au bureau, toi tu construis quelque chose d'unique avec Ely. Alors profite de ta journee, avance sur tes projets (meme de 3%), et rappelle-toi qu'on est tellement fiers de toi. Ely et moi. Surtout moi. Allez file, elle va se reveiller !";
+function initDash(){initHearts('hbg-dash');confetti();S.win();
+  var grid=document.getElementById('kpi-grid');grid.innerHTML='';
+  KPIS.forEach(function(k,i){sto(function(){var d=document.createElement('div');d.className='kpi';d.innerHTML='<div class="kpi-icon">'+k.icon+'</div><div class="kpi-val">'+k.val+'</div><div class="kpi-lbl">'+k.lbl+'</div>';d.style.opacity='0';d.style.transform='scale(0.8)';d.style.transition='all .3s';grid.appendChild(d);requestAnimationFrame(function(){d.style.opacity='1';d.style.transform='scale(1)'});S.ding()},i*250)});
+  sto(function(){document.getElementById('coach-txt').textContent=COACH;say(COACH,1.0)},KPIS.length*250+400);
+  var el=document.getElementById('dash-final');el.textContent='';
+  sto(function(){var i=0;function tk(){if(i<DASH_FINAL.length){el.textContent=DASH_FINAL.slice(0,++i);sto(tk,22)}}tk();sto(function(){say(DASH_FINAL,1.0)},200)},KPIS.length*250+3500)}
+
+window.addEventListener('load',function(){
+  loadVoices();if(speechSynthesis.onvoiceschanged!==undefined)speechSynthesis.onvoiceschanged=loadVoices;
+  document.addEventListener('touchmove',function(e){
+    var el=e.target;while(el){if(el.classList&&(el.classList.contains('form-scroll')||el.classList.contains('ct-scroll')||el.classList.contains('dash-scroll')||el.classList.contains('letter'))){return}el=el.parentElement}
+    e.preventDefault();
+  },{passive:false});
+  document.addEventListener('gesturestart',function(e){e.preventDefault()},{passive:false});
+});
+</script>
+</body>
+</html>
